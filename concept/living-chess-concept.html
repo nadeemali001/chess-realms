@@ -1,0 +1,540 @@
+<title>Living Chess Concept</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Alegreya+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: dusk-arena single dark world. Hero = live board demo; below, stacked concept sections on a 1100px column. */
+:root{
+  --bg:#15121b; --bg-2:#1c1824; --panel:#231e2e; --line:#3b3349;
+  --fg:#efe6d6; --muted:#ab9fb6;
+  --gold:#e2b04a; --violet:#a58bff; --ember:#ff7a3d;
+  --sq-light:#cfb88f; --sq-dark:#6c5745;
+  --display:'Cinzel','Trajan Pro',Georgia,serif;
+  --body:'Alegreya Sans','Segoe UI',system-ui,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:17px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px;
+  background-image:radial-gradient(1200px 600px at 70% -10%, #2c2140 0%, transparent 60%),radial-gradient(800px 500px at 0% 30%, #24191a 0%, transparent 60%);}
+.wrap{max-width:1100px;margin:0 auto}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;letter-spacing:.02em}
+h2{font-size:clamp(26px,3.4vw,36px);font-weight:700}
+h3{font-size:19px;font-weight:700}
+p{margin:0}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.muted{color:var(--muted)}
+section{padding-block:72px 0;display:grid;gap:28px}
+.sec-head{display:grid;gap:10px;max-width:68ch}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+
+/* HERO */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:48px;align-items:center;padding-block:56px 0}
+.hero-copy{display:grid;gap:20px;min-width:0}
+.hero h1{font-size:clamp(40px,6vw,72px);font-weight:900;line-height:1;
+  background:linear-gradient(180deg,#fff3d6 0%,var(--gold) 60%,#9c6b1e 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .lede{font-size:20px;max-width:46ch;color:#ddd2c2}
+.controls{display:flex;flex-wrap:wrap;gap:10px}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--fg);padding:10px 14px;border-radius:6px;display:flex;gap:8px;align-items:center;transition:border-color .2s,background .2s}
+.btn:hover:not(:disabled){border-color:var(--gold);background:#2c2539}
+.btn:disabled{opacity:.45;cursor:default}
+.btn .g{font-size:20px;line-height:1}
+.btn.ghost{background:transparent}
+.btn.skip{border-color:var(--ember);color:var(--ember)}
+.note{font-size:14px;color:var(--muted)}
+
+/* BOARD */
+.frame{position:relative;width:100%;max-width:520px;aspect-ratio:1;border-radius:10px;overflow:hidden;
+  box-shadow:0 0 0 6px #2b2233,0 0 0 7px #4a3c54,0 30px 80px rgba(0,0,0,.6);background:#0d0b10}
+.cam{position:absolute;inset:0;transition:transform .7s cubic-bezier(.3,.7,.2,1)}
+.shake{position:absolute;inset:0}
+.board{position:absolute;inset:0;display:grid;grid-template-columns:repeat(8,1fr);container-type:inline-size}
+.sq{position:relative}
+.sq.l{background:var(--sq-light)} .sq.d{background:var(--sq-dark)}
+.sq .lbl{position:absolute;font-family:var(--mono);font-size:max(8px,1.6cqw);opacity:.55;color:#2a1f16}
+.sq.d .lbl{color:#f0dfc2}
+.sq .f{right:4%;bottom:2%} .sq .r{left:4%;top:2%}
+.board::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 40%,transparent 50%,rgba(10,6,14,.55) 100%)}
+.layer{position:absolute;inset:0;z-index:2}
+.piece{position:absolute;width:12.5%;height:12.5%;display:grid;place-items:center;transform-origin:50% 82%;will-change:transform}
+.glyph{font-family:'Segoe UI Symbol','DejaVu Sans','Noto Sans Symbols 2',serif;font-size:9.6cqw;line-height:1;font-variant-emoji:text;display:block;user-select:none}
+.w .glyph{color:#f7ebd2;-webkit-text-stroke:1px #6d4f19;text-shadow:0 0 12px rgba(226,176,74,.6),0 5px 6px rgba(0,0,0,.55)}
+.b .glyph{color:#2b2238;-webkit-text-stroke:1px #b8a0ff;text-shadow:0 0 12px rgba(165,139,255,.7),0 5px 6px rgba(0,0,0,.55)}
+.t-n .glyph{animation:paw 2.6s ease-in-out infinite}
+.t-b .glyph{animation:float 3.2s ease-in-out infinite}
+.t-p .glyph{animation:shift 3.6s ease-in-out infinite}
+.t-k .glyph{animation:sway 4s ease-in-out infinite}
+.t-q .glyph{animation:float 2.8s ease-in-out infinite}
+.glyph.threat{animation:tremble .11s linear infinite!important}
+.glyph.charge{filter:drop-shadow(0 0 10px #ffe39a) drop-shadow(0 0 22px var(--gold))}
+@keyframes paw{0%,70%,100%{transform:rotate(0)}78%{transform:rotate(-7deg) translateY(-3%)}86%{transform:rotate(2deg)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5%)}}
+@keyframes shift{0%,100%{transform:translateX(0)}50%{transform:translateX(2%)}}
+@keyframes sway{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.5deg)}}
+@keyframes tremble{0%{transform:translate(-2%,0)}50%{transform:translate(2%,1%)}100%{transform:translate(-1%,-1%)}}
+.ghost{pointer-events:none;opacity:0;filter:blur(1px) saturate(1.6)}
+.shard{position:absolute;z-index:3;pointer-events:none;border-radius:2px}
+.beam{position:absolute;z-index:3;height:2.2%;transform-origin:0 50%;border-radius:999px;pointer-events:none;
+  background:linear-gradient(90deg,#fff6d0,var(--gold) 40%,#ff9a3d);box-shadow:0 0 18px var(--gold),0 0 40px var(--ember)}
+.flash{position:absolute;inset:0;z-index:5;background:#fff4dc;opacity:0;pointer-events:none;mix-blend-mode:screen}
+.banner{position:absolute;left:0;right:0;top:6%;z-index:6;display:grid;justify-items:center;gap:2px;pointer-events:none;
+  opacity:0;transform:translateY(-12px);transition:opacity .3s,transform .3s}
+.banner.on{opacity:1;transform:none}
+.banner .who{font-family:var(--mono);font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:#fff;background:rgba(0,0,0,.55);padding:3px 10px;border-radius:3px}
+.banner .what{font-family:var(--display);font-weight:900;font-size:clamp(22px,5.4cqw,34px);color:#fff3d6;
+  text-shadow:0 0 18px var(--ember),0 3px 0 #5a2a0a,0 6px 14px rgba(0,0,0,.8);letter-spacing:.06em;text-transform:uppercase}
+.slowmo{position:absolute;right:4%;bottom:4%;z-index:6;font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--ember);opacity:0}
+.letterbox::before,.letterbox::after{content:"";position:absolute;left:0;right:0;height:0;background:#000;z-index:4;transition:height .45s}
+.letterbox::before{top:0}.letterbox::after{bottom:0}
+.letterbox.on::before,.letterbox.on::after{height:7%}
+
+/* CARDS / GRIDS */
+.grid{display:grid;gap:16px}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:20px;display:grid;gap:10px;align-content:start;min-width:0}
+.pcard{grid-template-columns:auto 1fr;column-gap:16px}
+.pcard .big{font-family:'Segoe UI Symbol','DejaVu Sans',serif;font-size:54px;line-height:1;color:#f7ebd2;-webkit-text-stroke:1px #6d4f19;text-shadow:0 0 14px rgba(226,176,74,.5);grid-row:span 4}
+.kv{display:grid;grid-template-columns:5.5em 1fr;gap:2px 10px;font-size:15px}
+.kv dt{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding-top:3px}
+.kv dd{margin:0}
+.role{color:var(--gold);font-style:italic}
+
+.theme{padding:0;overflow:hidden}
+.theme .swatch{height:110px;position:relative}
+.theme .body{padding:16px 18px 18px;display:grid;gap:6px}
+.chip{display:inline-flex;gap:6px;align-items:center;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:3px;border:1px solid var(--line);color:var(--muted)}
+.chip.launch{border-color:var(--gold);color:var(--gold)}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block;border:1px solid rgba(255,255,255,.25)}
+
+/* PROFILE */
+.profile{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+.crest{width:84px;height:96px;display:grid;place-items:center;font-family:var(--display);font-weight:900;font-size:30px;color:#2a1c08;
+  background:linear-gradient(160deg,#ffe7a8,var(--gold) 50%,#8a5b17);clip-path:polygon(50% 0,100% 18%,100% 62%,50% 100%,0 62%,0 18%);
+  box-shadow:0 0 0 3px var(--violet)}
+.aura{filter:drop-shadow(0 0 14px rgba(165,139,255,.8))}
+.stat-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:var(--bg-2);border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+.stat b{display:block;font-family:var(--mono);font-size:22px;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-family:var(--mono)}
+.bar{height:8px;border-radius:99px;background:var(--bg-2);border:1px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%}
+.form{display:flex;gap:5px}
+.form span{width:14px;height:14px;border-radius:3px}
+.badges{display:flex;flex-wrap:wrap;gap:8px}
+.badge{font-size:13px;padding:4px 10px;border-radius:99px;background:#2e2640;border:1px solid #4b3f61}
+
+/* LEARN */
+.learn{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:center}
+.bubble{position:relative;background:#f1e4c8;color:#2a1f16;border-radius:10px;padding:18px 20px;font-size:18px}
+.bubble::after{content:"";position:absolute;left:28px;bottom:-12px;border:12px solid transparent;border-top-color:#f1e4c8;border-bottom:0}
+.narrator{display:flex;gap:14px;align-items:center;margin-top:20px}
+.narrator .big{font-size:46px;font-family:'Segoe UI Symbol','DejaVu Sans',serif;color:#f7ebd2;-webkit-text-stroke:1px #6d4f19;text-shadow:0 0 14px rgba(226,176,74,.5)}
+.mini{display:grid;grid-template-columns:repeat(5,1fr);width:100%;max-width:300px;aspect-ratio:1;border-radius:6px;overflow:hidden;justify-self:center}
+.mini div{display:grid;place-items:center;font-size:30px;font-family:'Segoe UI Symbol','DejaVu Sans',serif}
+.mini .l{background:var(--sq-light)} .mini .d{background:var(--sq-dark)}
+.mini .tgt::after{content:"";width:34%;height:34%;border-radius:50%;background:rgba(226,176,74,.85);box-shadow:0 0 12px var(--gold);animation:pulse 1.6s ease-in-out infinite}
+.mini .kn{color:#f7ebd2;-webkit-text-stroke:1px #6d4f19}
+@keyframes pulse{50%{transform:scale(.7);opacity:.6}}
+.tracks{display:flex;flex-wrap:wrap;gap:8px}
+
+/* ROADMAP */
+.road{list-style:none;margin:0;padding:0;display:grid;gap:0;border-left:2px solid var(--line);margin-left:10px}
+.road li{position:relative;padding:0 0 22px 26px;display:grid;gap:4px}
+.road li::before{content:"";position:absolute;left:-8px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:2px solid var(--gold)}
+.road li.sig::before{background:var(--ember);border-color:var(--ember);box-shadow:0 0 12px var(--ember)}
+.road .ph{font-family:var(--mono);font-size:12px;letter-spacing:.1em;color:var(--gold);text-transform:uppercase}
+.road .wk{font-family:var(--mono);font-size:12px;color:var(--muted)}
+
+.ideas{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ideas li{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:grid;gap:4px}
+.ideas b{font-family:var(--display);font-size:16px}
+footer{margin-top:64px;font-size:14px;color:var(--muted);border-top:1px solid var(--line);padding-top:20px}
+
+@media (max-width:860px){
+  .hero{grid-template-columns:1fr;gap:32px}
+  .g3{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .learn{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .g3,.g2,.ideas{grid-template-columns:1fr}
+  .stat-row{grid-template-columns:1fr 1fr}
+  .profile{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  .glyph,.mini .tgt::after{animation:none!important}
+  .cam{transition:none}
+}
+</style>
+
+<div class="wrap">
+
+<header class="hero">
+  <div class="hero-copy">
+    <span class="eyebrow">Concept · Phase 0 · working title</span>
+    <h1>Living Chess</h1>
+    <p class="lede">Every piece is a warrior. The knight gallops, the tower rumbles, the mage glides. Every capture ends in a short, themed finisher.</p>
+    <div class="controls" role="group" aria-label="Play a finisher">
+      <button class="btn" id="b-knight"><span class="g">♞&#xFE0E;</span>Knight · Hoof Strike</button>
+      <button class="btn" id="b-rook"><span class="g">♜&#xFE0E;</span>Rook · Tower Slam</button>
+      <button class="btn" id="b-bishop"><span class="g">♝&#xFE0E;</span>Bishop · Arcane Bolt</button>
+      <button class="btn skip" id="b-skip" disabled>Skip ⏭</button>
+    </div>
+    <p class="note">A rough browser sketch of the timing: approach, clash, slow-motion impact, settle. The real game uses rigged 3D models with cinematic cameras. Every finisher can be skipped and never costs clock time.</p>
+  </div>
+
+  <div class="frame letterbox" id="frame">
+    <div class="cam" id="cam">
+      <div class="shake" id="shake">
+        <div class="board" id="board">
+          <div class="layer" id="layer"></div>
+        </div>
+      </div>
+    </div>
+    <div class="flash" id="flash"></div>
+    <div class="banner" id="banner"><span class="who" id="b-who"></span><span class="what" id="b-what"></span></div>
+    <div class="slowmo" id="slowmo">◷ slow-mo</div>
+  </div>
+</header>
+
+<section>
+  <div class="sec-head">
+    <span class="eyebrow">The cast</span>
+    <h2>Each piece moves and fights in character</h2>
+    <p class="muted">Every piece gets an idle loop, a signature movement, a reaction when threatened, and its own attack style. Learn lessons are narrated by these same characters.</p>
+  </div>
+  <div class="grid g3">
+    <article class="card pcard"><span class="big">♟&#xFE0E;</span><h3>Pawn</h3><p class="role">Eager foot soldier</p>
+      <dl class="kv"><dt>Moves</dt><dd>Marches in step; charges on its 2-square opening</dd><dt>Finisher</dt><dd>Spear thrust, shield bash</dd><dt>Tell</dt><dd>Trembles behind its shield when attacked</dd></dl></article>
+    <article class="card pcard"><span class="big">♞&#xFE0E;</span><h3>Knight</h3><p class="role">Living warhorse</p>
+      <dl class="kv"><dt>Moves</dt><dd>Gallops the L-path and leaps over pieces</dd><dt>Finisher</dt><dd>Rears up and strikes with its front hooves</dd><dt>Tell</dt><dd>Paws the ground, snorts</dd></dl></article>
+    <article class="card pcard"><span class="big">♝&#xFE0E;</span><h3>Bishop</h3><p class="role">Battle mage</p>
+      <dl class="kv"><dt>Moves</dt><dd>Glides diagonally and leaves a rune trail</dd><dt>Finisher</dt><dd>Arcane bolt; the victim dissolves into embers</dd><dt>Tell</dt><dd>Floats, reads a hovering tome</dd></dl></article>
+    <article class="card pcard"><span class="big">♜&#xFE0E;</span><h3>Rook</h3><p class="role">Stone golem tower</p>
+      <dl class="kv"><dt>Moves</dt><dd>Rumbles straight and shakes the board</dd><dt>Finisher</dt><dd>Leaps and crushes from above</dd><dt>Tell</dt><dd>Sheds pebbles, resettles</dd></dl></article>
+    <article class="card pcard"><span class="big">♛&#xFE0E;</span><h3>Queen</h3><p class="role">Warrior-sorceress</p>
+      <dl class="kv"><dt>Moves</dt><dd>Dashes with an afterimage trail</dd><dt>Finisher</dt><dd>Blade flurry ending in a spell burst</dd><dt>Tell</dt><dd>Twirls her blade, surveys the field</dd></dl></article>
+    <article class="card pcard"><span class="big">♚&#xFE0E;</span><h3>King</h3><p class="role">Old armored monarch</p>
+      <dl class="kv"><dt>Moves</dt><dd>One heavy step, cape sweep</dd><dt>Finisher</dt><dd>Rare royal greatsword strike</dd><dt>Tell</dt><dd>Sweats and glances around when in check</dd></dl></article>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head">
+    <span class="eyebrow">Themes</span>
+    <h2>Pick an army. Mix them across sides.</h2>
+    <p class="muted">Each theme has its own six models, movement styles, finisher set, arena, music and sound effects. You can play your Samurai against an opponent's Norse.</p>
+  </div>
+  <div class="grid g3">
+    <article class="card theme"><div class="swatch" style="background:conic-gradient(#cfb88f 25%,#6c5745 0 50%,#cfb88f 0 75%,#6c5745 0) 0 0/44px 44px, #6c5745"></div>
+      <div class="body"><h3>Kingdom</h3><p class="muted">Stone courtyard at dusk. Knights, golems, mages.</p><div><span class="chip launch">Launch theme</span></div></div></article>
+    <article class="card theme"><div class="swatch" style="background:conic-gradient(#f4d6dc 25%,#7a3b46 0 50%,#f4d6dc 0 75%,#7a3b46 0) 0 0/44px 44px"></div>
+      <div class="body"><h3>Samurai</h3><p class="muted">Cherry-blossom dojo. Ronin pawns, kirin knights, pagoda rooks.</p><div><span class="chip">Theme 2</span></div></div></article>
+    <article class="card theme"><div class="swatch" style="background:conic-gradient(#dde9ef 25%,#3c5566 0 50%,#dde9ef 0 75%,#3c5566 0) 0 0/44px 44px"></div>
+      <div class="body"><h3>Norse</h3><p class="muted">Frozen fjord. Shieldmaidens, wolf riders, rune-stone rooks.</p><div><span class="chip">Theme 3</span></div></div></article>
+    <article class="card theme"><div class="swatch" style="background:conic-gradient(#1b2335 25%,#0b0f1a 0 50%,#1b2335 0 75%,#0b0f1a 0) 0 0/44px 44px;box-shadow:inset 0 0 40px #19e3ff66"></div>
+      <div class="body"><h3>Mech</h3><p class="muted">Neon cyber-arena. Drones, mech walkers, laser finishers.</p><div><span class="chip">Theme 4</span></div></div></article>
+    <article class="card theme"><div class="swatch" style="background:linear-gradient(135deg,#2a1f3d 0 50%,#f6edc8 50% 100%)"></div>
+      <div class="body"><h3>Undead vs Celestial</h3><p class="muted">Asymmetric armies on a shattered sky temple.</p><div><span class="chip">Theme 5</span></div></div></article>
+    <article class="card theme"><div class="swatch" style="background:conic-gradient(#ecd49a 25%,#8a5f2c 0 50%,#ecd49a 0 75%,#8a5f2c 0) 0 0/44px 44px"></div>
+      <div class="body"><h3>Pharaoh</h3><p class="muted">Desert temple. Scarabs, sphinx knights, obelisk rooks.</p><div><span class="chip">Theme 6</span></div></div></article>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head">
+    <span class="eyebrow">Modes &amp; reputation</span>
+    <h2>Play anyone, and carry your name with you</h2>
+    <p class="muted">Skill and behaviour are tracked separately. Your rating says how well you play. Honor says how you treat opponents.</p>
+  </div>
+  <div class="grid g2">
+    <div class="grid" style="align-content:start">
+      <article class="card"><h3>♟&#xFE0E; Versus AI</h3><p class="muted">8 levels, each a named persona. "Sir Blunder" (Lv 1) leaves pieces hanging; "The Iron Regent" (Lv 8) runs full-strength Stockfish. Hints and undo are allowed in unrated games.</p></article>
+      <article class="card"><h3>♟&#xFE0E; Local 2-Player</h3><p class="muted">Hot-seat on one screen. The camera turns to the side to move, and both players share one clock.</p></article>
+      <article class="card"><h3>♟&#xFE0E; Online Arena</h3><p class="muted">Quick Match by rating and time control (Bullet 1+0, Blitz 3+2, Rapid 10+0), invite links for friends, rematch, spectating.</p></article>
+    </div>
+    <article class="card" aria-label="Example player profile">
+      <span class="eyebrow">Example profile card</span>
+      <div class="profile">
+        <div class="crest aura">B</div>
+        <div style="display:grid;gap:4px;min-width:0">
+          <h3 style="font-size:22px">NightRider_77</h3>
+          <p class="muted">Baron II · Level 18 · Kingdom army</p>
+          <p style="font-size:14px">Signature finisher: <span class="role">Hoof Strike (Epic)</span></p>
+        </div>
+      </div>
+      <div class="stat-row">
+        <div class="stat"><span>Blitz</span><b>1486</b></div>
+        <div class="stat"><span>Rapid</span><b>1532</b></div>
+        <div class="stat"><span>Honor</span><b>92</b></div>
+      </div>
+      <div style="display:grid;gap:6px">
+        <div class="note">Honor 92 / 100 · violet aura unlocked</div>
+        <div class="bar"><i style="width:92%;background:linear-gradient(90deg,#7c63d9,var(--violet))"></i></div>
+        <div class="note">XP to Level 19: 2,340 / 3,000</div>
+        <div class="bar"><i style="width:78%;background:linear-gradient(90deg,#b07a24,var(--gold))"></i></div>
+      </div>
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span class="note">Last 8</span>
+        <div class="form" aria-label="Recent results: win win loss win draw win loss win">
+          <span style="background:#5fbf72"></span><span style="background:#5fbf72"></span><span style="background:#d65a4f"></span><span style="background:#5fbf72"></span><span style="background:#8a8296"></span><span style="background:#5fbf72"></span><span style="background:#d65a4f"></span><span style="background:#5fbf72"></span>
+        </div></div>
+      <div class="badges"><span class="badge">🐎 Horse Whisperer</span><span class="badge">⚔ First Blood</span><span class="badge">📜 Scholar I</span><span class="badge">🔥 7-day streak</span></div>
+    </article>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head">
+    <span class="eyebrow">Learn academy</span>
+    <h2>The pieces teach you themselves</h2>
+  </div>
+  <div class="learn">
+    <div>
+      <div class="bubble">I'm the Knight. I don't walk, I <b>jump</b>: two squares one way, then one to the side. Nothing can block me. Tap every square I can land on!</div>
+      <div class="narrator"><span class="big">♞&#xFE0E;</span><span class="muted">Basics · Lesson 4 of 12 · ★★☆</span></div>
+    </div>
+    <div class="mini" aria-label="Knight in the centre of a 5 by 5 board with its 8 landing squares highlighted" id="mini"></div>
+  </div>
+  <div class="tracks">
+    <span class="chip launch">Basics</span><span class="chip">Tactics: fork · pin · skewer</span><span class="chip">Checkmate patterns</span><span class="chip">Openings</span><span class="chip">Strategy</span><span class="chip">Endgames</span><span class="chip">How engines think: minimax · alpha-beta</span><span class="chip">AI Coach game review</span>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head">
+    <span class="eyebrow">Roadmap</span>
+    <h2>Nine phases, each one playable</h2>
+    <p class="muted">The highlighted phase is the signature feature and the biggest art investment.</p>
+  </div>
+  <ol class="road">
+    <li><span class="ph">Phase 0</span><h3>Foundations &amp; visual spike</h3><span class="wk">1–2 wks · decisions, repo, one 3D knight finisher running at 60 fps</span></li>
+    <li><span class="ph">Phase 1</span><h3>Core chess + local 2-player</h3><span class="wk">2–3 wks · full rules, 3D board, clocks, PGN</span></li>
+    <li class="sig"><span class="ph">Phase 2</span><h3>Living pieces &amp; finishers (Kingdom)</h3><span class="wk">4–6 wks · animation state machine, 36 capture combos, cinematic camera</span></li>
+    <li><span class="ph">Phase 3</span><h3>Single player vs AI</h3><span class="wk">2 wks · Stockfish WASM, 8 personas, hints</span></li>
+    <li><span class="ph">Phase 4</span><h3>Accounts, profiles, reputation</h3><span class="wk">2–3 wks · Glicko-2, Honor, XP, badges, unlocks</span></li>
+    <li><span class="ph">Phase 5</span><h3>Online multiplayer</h3><span class="wk">4 wks · matchmaking, server clocks, reconnect, spectate</span></li>
+    <li><span class="ph">Phase 6</span><h3>Learn academy</h3><span class="wk">4 wks · lessons, puzzles, openings, engine visualizer, AI coach</span></li>
+    <li><span class="ph">Phase 7</span><h3>More themes, audio, polish</h3><span class="wk">ongoing · themes 2–4, adaptive music, performance tiers</span></li>
+    <li><span class="ph">Phase 8</span><h3>Launch &amp; community</h3><span class="wk">leaderboards, tournaments, shareable finisher clips</span></li>
+  </ol>
+</section>
+
+<section>
+  <div class="sec-head">
+    <span class="eyebrow">Hooks</span>
+    <h2>Ways to make it more appealing</h2>
+  </div>
+  <ul class="ideas">
+    <li><b>Last Stand</b><span class="muted">The checkmating move gets a longer, special finisher, auto-saved as a shareable clip.</span></li>
+    <li><b>Piece mastery</b><span class="muted">Win captures with one piece type to level it up and unlock its legendary finisher.</span></li>
+    <li><b>Living reactions</b><span class="muted">Pawns tremble when attacked, the king sweats in check, and pieces cheer a promotion.</span></li>
+    <li><b>Adaptive music</b><span class="muted">The score gets more tense in check, in time trouble, and as material runs low.</span></li>
+    <li><b>Daily puzzle &amp; streaks</b><span class="muted">One themed puzzle a day, with a streak counter and weekly rewards.</span></li>
+    <li><b>Campaign of generals</b><span class="muted">Fight AI generals across themed lands, each with a rule twist such as "knights only" or "fog of war".</span></li>
+    <li><b>Commentator lines</b><span class="muted">Optional announcer calls: "The tower falls!", "What a fork!"</span></li>
+    <li><b>Watch the engine think</b><span class="muted">See the AI's search tree grow in real time. It teaches minimax and doubles as spectacle.</span></li>
+  </ul>
+</section>
+
+<footer>Concept mockup for planning. The full plan lives in the project's <code>docs/</code> folder. All names, characters and art direction are original.</footer>
+</div>
+
+<script>
+(() => {
+  const GL = {k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
+  const FILES = 'abcdefgh';
+  const $ = id => document.getElementById(id);
+  const board = $('board'), layer = $('layer'), cam = $('cam'), shake = $('shake'),
+        frame = $('frame'), flash = $('flash'), banner = $('banner'), slowmo = $('slowmo');
+  const btns = ['b-knight','b-rook','b-bishop'].map($), skipBtn = $('b-skip');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let skipping = false, running = false, waiters = [];
+
+  // squares
+  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
+    const d = document.createElement('div');
+    d.className = 'sq ' + ((x + y) % 2 ? 'd' : 'l');
+    if (y === 7) d.innerHTML += `<span class="lbl f">${FILES[x]}</span>`;
+    if (x === 0) d.innerHTML += `<span class="lbl r">${8 - y}</span>`;
+    board.insertBefore(d, layer);
+  }
+
+  const xy = s => ({x: FILES.indexOf(s[0]), y: 8 - +s[1]});
+  const tr = (dx, dy, extra = '') => `translate(${dx * 100}%, ${dy * 100}%) ${extra}`;
+  function setSq(el, s){ const p = xy(s); el.style.left = p.x * 12.5 + '%'; el.style.top = p.y * 12.5 + '%'; el.dataset.sq = s; }
+  function make(type, side, s){
+    const el = document.createElement('div'); el.className = `piece ${side} t-${type}`;
+    const g = document.createElement('span'); g.className = 'glyph'; g.textContent = GL[type] + '︎';
+    el.appendChild(g); setSq(el, s); layer.appendChild(el); return el;
+  }
+  const at = s => layer.querySelector(`.piece[data-sq="${s}"]`);
+  function setup(list){ layer.innerHTML = ''; list.forEach(([t, c, s]) => make(t, c, s)); }
+  function commit(el, s){ setSq(el, s); el.getAnimations().forEach(a => a.cancel()); }
+
+  function anim(el, frames, dur, o = {}){
+    const a = el.animate(frames, {duration: skipping ? 1 : dur, easing: o.easing || 'ease-in-out', fill: o.fill || 'forwards', delay: skipping ? 0 : (o.delay || 0), iterations: o.iterations || 1});
+    return a.finished.catch(() => {});
+  }
+  function wait(ms){ if (skipping) return Promise.resolve(); return new Promise(r => { const t = setTimeout(r, ms); waiters.push(() => { clearTimeout(t); r(); }); }); }
+
+  function camera(s, scale){
+    if (!s){ cam.style.transform = ''; return; }
+    const p = xy(s); cam.style.transformOrigin = `${(p.x + .5) * 12.5}% ${(p.y + .5) * 12.5}%`; cam.style.transform = `scale(${scale})`;
+  }
+  function showBanner(who, what){ $('b-who').textContent = who; $('b-what').textContent = what; banner.classList.add('on'); frame.classList.add('on'); }
+  function hideBanner(){ banner.classList.remove('on'); frame.classList.remove('on'); }
+
+  function impact(power){
+    anim(flash, [{opacity: 0}, {opacity: .75, offset: .2}, {opacity: 0}], 220);
+    anim(slowmo, [{opacity: 0}, {opacity: 1, offset: .15}, {opacity: 1, offset: .8}, {opacity: 0}], 900);
+    const k = power * 1.4, f = [];
+    for (let i = 0; i < 10; i++) f.push({transform: `translate(${(Math.random() - .5) * k}%, ${(Math.random() - .5) * k}%)`});
+    f.push({transform: 'translate(0,0)'});
+    anim(shake, f, 420, {easing: 'linear', fill: 'none'});
+  }
+
+  // particles: pos in board squares (float x,y of centre)
+  function burst(px, py, n, mode, colors){
+    if (skipping) return;
+    for (let i = 0; i < n; i++){
+      const d = document.createElement('div'); d.className = 'shard';
+      const size = 3 + Math.random() * (mode === 'embers' ? 5 : 9);
+      d.style.width = size + 'px'; d.style.height = (mode === 'shatter' ? size * (0.6 + Math.random()) : size) + 'px';
+      d.style.left = px * 12.5 + '%'; d.style.top = py * 12.5 + '%';
+      d.style.background = colors[i % colors.length];
+      if (mode === 'embers') { d.style.borderRadius = '50%'; d.style.boxShadow = `0 0 8px ${colors[0]}`; }
+      layer.appendChild(d);
+      let dx, dy, rot = (Math.random() - .5) * 720, dur;
+      if (mode === 'embers'){ dx = (Math.random() - .5) * 60; dy = -60 - Math.random() * 120; dur = 900 + Math.random() * 700; }
+      else if (mode === 'dust'){ const a = Math.PI + Math.random() * Math.PI; dx = Math.cos(a) * 30; dy = Math.sin(a) * 14; dur = 600; }
+      else { const a = Math.random() * Math.PI * 2, r = 40 + Math.random() * 110; dx = Math.cos(a) * r; dy = Math.sin(a) * r - 30; dur = 700 + Math.random() * 500; }
+      d.animate([{transform: 'translate(-50%,-50%) rotate(0)', opacity: 1},
+                 {transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy + (mode === 'shatter' ? 50 : 0)}px)) rotate(${rot}deg) scale(${mode === 'embers' ? 0.2 : 0.7})`, opacity: 0}],
+                {duration: dur, easing: 'cubic-bezier(.15,.6,.35,1)', fill: 'forwards'}).finished.then(() => d.remove(), () => d.remove());
+    }
+  }
+  const STONE = ['#3a2e48', '#5a4a6e', '#b8a0ff', '#221a2c'];
+  const DUST = ['#cdb68e', '#a68f6c', '#e6d5b2'];
+  const EMBER = ['#ffb347', '#ff7a3d', '#ffe39a'];
+
+  // ---------- Finishers ----------
+  async function knight(){
+    setup([['n','w','b1'],['p','b','c3'],['k','w','g1'],['r','w','f1'],['p','w','e4'],['p','w','f2'],['k','b','e8'],['p','b','d5'],['b','b','f8'],['p','b','g7']]);
+    const N = at('b1'), P = at('c3');
+    await wait(300);
+    showBanner('Knight', 'Hoof Strike'); camera('c3', 1.5);
+    P.querySelector('.glyph').classList.add('threat');
+    await wait(450);
+    const ex = .62, ey = -1.24, steps = 4, fr = [];
+    for (let i = 0; i <= steps; i++){
+      const t = i / steps; fr.push({transform: tr(ex * t, ey * t, `rotate(${i % 2 ? -6 : 4}deg)`), offset: t});
+      if (i < steps){ const m = (i + .5) / steps; fr.push({transform: tr(ex * m, ey * m - .3, 'rotate(-12deg)'), offset: m}); }
+    }
+    await anim(N, fr, 1000, {easing: 'linear'});
+    burst(1.5 + ex, 7.9 + ey, 10, 'dust', DUST);
+    await anim(N, [{transform: tr(ex, ey, 'rotate(0)')}, {transform: tr(ex - .08, ey - .2, 'rotate(-34deg)')}], 420, {easing: 'cubic-bezier(.2,.8,.3,1)'});
+    await wait(140);
+    await anim(N, [{transform: tr(ex - .08, ey - .2, 'rotate(-34deg)')}, {transform: tr(ex + .14, ey + .02, 'rotate(16deg)')}], 150, {easing: 'cubic-bezier(.7,0,1,.6)'});
+    impact(3); burst(2.5, 5.5, 26, 'shatter', STONE);
+    P.querySelector('.glyph').classList.remove('threat');
+    anim(P, [{transform: tr(0, 0, 'rotate(0)'), opacity: 1}, {transform: tr(1.8, -2.6, 'rotate(600deg) scale(.5)'), opacity: 0}], 1200, {easing: 'cubic-bezier(.15,.7,.4,1)'});
+    await wait(650);
+    await anim(N, [{transform: tr(ex + .14, ey + .02, 'rotate(16deg)')}, {transform: tr(1, -2, 'rotate(0)')}], 380);
+    P.remove(); commit(N, 'c3');
+  }
+
+  async function rook(){
+    setup([['r','w','d1'],['b','b','d6'],['k','w','g1'],['p','w','f2'],['p','w','g2'],['k','b','g8'],['p','b','f7'],['p','b','g7'],['n','b','c6'],['p','b','e5']]);
+    const R = at('d1'), B = at('d6');
+    await wait(300);
+    showBanner('Rook', 'Tower Slam'); camera('d4', 1.25);
+    B.querySelector('.glyph').classList.add('threat');
+    await wait(400);
+    const fr = [], n = 14;
+    for (let i = 0; i <= n; i++){ const t = i / n; fr.push({transform: tr((i % 2 ? .035 : -.035) * (i < n ? 1 : 0), -4 * t)}); }
+    const rumble = [];
+    for (let i = 0; i < 8; i++) rumble.push({transform: `translate(${(Math.random() - .5) * .8}%, ${(Math.random() - .5) * .8}%)`});
+    rumble.push({transform: 'translate(0,0)'});
+    anim(shake, rumble, 190, {easing: 'linear', fill: 'none', iterations: 7});
+    await anim(R, fr, 1300, {easing: 'linear'});
+    camera('d6', 1.5);
+    await anim(R, [{transform: tr(0, -4, 'scale(1)')}, {transform: tr(0, -4.55, 'translateY(-70%) scale(1.3)'), offset: .6}, {transform: tr(0, -5, 'scale(1.18, .8)')}], 520, {easing: 'cubic-bezier(.4,0,.9,.6)'});
+    impact(5); burst(3.5, 2.6, 34, 'shatter', STONE); burst(3.5, 2.95, 14, 'dust', DUST);
+    B.querySelector('.glyph').classList.remove('threat');
+    anim(B, [{transform: 'scale(1,1)', opacity: 1}, {transform: 'scale(1.5,.12) translateY(40%)', opacity: .9, offset: .25}, {transform: 'scale(1.6,.05) translateY(60%)', opacity: 0}], 600);
+    await wait(500);
+    await anim(R, [{transform: tr(0, -5, 'scale(1.18, .8)')}, {transform: tr(0, -5, 'scale(1)')}], 260, {easing: 'cubic-bezier(.3,1.6,.5,1)'});
+    B.remove(); commit(R, 'd6');
+  }
+
+  async function bishop(){
+    setup([['b','w','c1'],['n','b','g5'],['k','w','g1'],['p','w','d4'],['p','w','h2'],['q','w','d1'],['k','b','g8'],['p','b','f7'],['p','b','h6'],['r','b','e8']]);
+    const Bi = at('c1'), N = at('g5');
+    await wait(300);
+    showBanner('Bishop', 'Arcane Bolt'); camera('e3', 1.3);
+    N.querySelector('.glyph').classList.add('threat');
+    await wait(400);
+    const gx = 2, gy = -2, dur = 900;
+    for (let i = 1; i <= 6; i++){
+      const t = i / 7, g = Bi.cloneNode(true); g.classList.add('ghost');
+      g.style.transform = tr(gx * t, gy * t); layer.insertBefore(g, Bi);
+      g.animate([{opacity: 0}, {opacity: .45}, {opacity: 0}], {duration: skipping ? 1 : 700, delay: skipping ? 0 : dur * t * .9, fill: 'forwards'}).finished.then(() => g.remove(), () => g.remove());
+    }
+    await anim(Bi, [{transform: tr(0, 0)}, {transform: tr(gx, gy)}], dur, {easing: 'cubic-bezier(.45,0,.2,1)'});
+    camera('f4', 1.35);
+    const gl = Bi.querySelector('.glyph'); gl.classList.add('charge');
+    await anim(Bi, [{transform: tr(gx, gy)}, {transform: tr(gx, gy, 'translateY(-14%) scale(1.15)')}], 420, {easing: 'ease-out'});
+    const beam = document.createElement('div'); beam.className = 'beam';
+    beam.style.left = '56.25%'; beam.style.top = 'calc(68.75% - 2.5%)'; beam.style.width = (Math.SQRT2 * 2 * 12.5) + '%';
+    beam.style.transform = 'rotate(-45deg) scaleX(0)'; layer.appendChild(beam);
+    await anim(beam, [{transform: 'rotate(-45deg) scaleX(0)', opacity: 1}, {transform: 'rotate(-45deg) scaleX(1)', opacity: 1}], 160, {easing: 'ease-in'});
+    impact(2.5); burst(6.5, 3.5, 30, 'embers', EMBER);
+    N.querySelector('.glyph').classList.remove('threat');
+    anim(N, [{filter: 'brightness(1)', opacity: 1, transform: 'translateY(0)'}, {filter: 'brightness(4) blur(1px)', opacity: 1, offset: .25, transform: 'translateY(-4%)'}, {filter: 'brightness(3) blur(6px)', opacity: 0, transform: 'translateY(-30%) scale(.8)'}], 1000);
+    anim(beam, [{opacity: 1}, {opacity: 0}], 450).then(() => beam.remove());
+    await wait(700);
+    gl.classList.remove('charge');
+    await anim(Bi, [{transform: tr(gx, gy, 'translateY(-14%) scale(1.15)')}, {transform: tr(4, -4)}], 520, {easing: 'cubic-bezier(.45,0,.2,1)'});
+    N.remove(); commit(Bi, 'g5');
+  }
+
+  async function run(fn){
+    if (running) return;
+    running = true; skipping = false;
+    btns.forEach(b => b.disabled = true); skipBtn.disabled = false;
+    try { await fn(); } finally {
+      await wait(250);
+      camera(null); hideBanner();
+      layer.querySelectorAll('.ghost,.beam,.shard').forEach(e => e.remove());
+      skipping = false; running = false;
+      btns.forEach(b => b.disabled = false); skipBtn.disabled = true;
+    }
+  }
+  skipBtn.addEventListener('click', () => {
+    if (!running) return;
+    skipping = true;
+    waiters.forEach(f => f()); waiters = [];
+    [layer, shake, flash, slowmo].forEach(root => root.getAnimations({subtree: true}).forEach(a => { try { a.finish(); } catch (e) {} }));
+    layer.querySelectorAll('.shard').forEach(e => e.remove());
+  });
+  $('b-knight').addEventListener('click', () => run(knight));
+  $('b-rook').addEventListener('click', () => run(rook));
+  $('b-bishop').addEventListener('click', () => run(bishop));
+
+  // resting position
+  setup([['n','w','b1'],['p','b','c3'],['k','w','g1'],['r','w','f1'],['p','w','e4'],['p','w','f2'],['k','b','e8'],['p','b','d5'],['b','b','f8'],['p','b','g7']]);
+  if (!reduce) setTimeout(() => run(knight), 1200);
+
+  // mini learn board
+  const mini = $('mini'), tg = new Set(['0,1','0,3','1,0','1,4','3,0','3,4','4,1','4,3']);
+  for (let y = 0; y < 5; y++) for (let x = 0; x < 5; x++){
+    const d = document.createElement('div'); d.className = (x + y) % 2 ? 'd' : 'l';
+    if (x === 2 && y === 2){ d.textContent = '♞︎'; d.classList.add('kn'); }
+    else if (tg.has(y + ',' + x)) d.classList.add('tgt');
+    mini.appendChild(d);
+  }
+})();
+</script>

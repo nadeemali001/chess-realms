@@ -1,0 +1,15 @@
+{
+  "name": "living-chess",
+  "private": true,
+  "packageManager": "pnpm@12.3.4",
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "test": "turbo run test",
+    "typecheck": "turbo run typecheck"
+  },
+  "devDependencies": {
+    "turbo": "^2.11.11",
+    "typescript": "^7.0.2"
+  }
+}
