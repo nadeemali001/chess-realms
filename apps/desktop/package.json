@@ -8,14 +8,9 @@
     "web:export": "pnpm --filter @chess-realms/web build",
     "dev": "CR_DEV_URL=http://localhost:3000 electron .",
     "start": "pnpm web:export && electron .",
-    "package": "pnpm web:export && electron-builder --mac dmg --publish never"
+    "package": "pnpm web:export && node scripts-package.cjs"
   },
-  "build": {
-    "appId": "com.chessrealms.app",
-    "productName": "Chess Realms",
-    "directories": { "output": "release" },
-    "files": ["src/**/*", "package.json"],
-    "extraResources": [{ "from": "../web/out", "to": "web" }],
-    "mac": { "category": "public.app-category.board-games", "target": ["dmg"], "identity": null }
+  "devDependencies": {
+    "electron": "39.2.3"
   }
 }

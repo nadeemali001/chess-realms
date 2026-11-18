@@ -94,3 +94,9 @@ Add new entries at the bottom. Never delete entries; supersede them instead.
 - **Date:** 2026-11-18 · **Status:** Accepted (Phase 1 step 8)
 - **Decision:** Store tests run in vitest's node environment (storage access is guarded, so jsdom isn't needed). Playwright E2E drives the accessible 2D board through the real UI, using the locally installed Google Chrome (`channel: 'chrome'`) so no browser download is needed. On CI (`CI=1`) it uses Playwright's bundled Chromium.
 - **Consequences:** CI must run `playwright install chromium`. E2E covers menus, a full checkmate game, stalemate, timeout (fake clock), save/continue and pause.
+
+### ADR-017 — Desktop packaging without electron-builder (for now)
+- **Date:** 2026-11-18 · **Status:** Accepted (Phase 1 step 9)
+- **Context:** pnpm 12 refuses electron-builder because a subdependency (`@electron/node-gyp`) is git-hosted (`blockExoticSubdeps`). `@electron/packager` and Electron's own postinstall both unzip with a library that silently dies under Node 26.
+- **Decision:** `apps/desktop/scripts-package.cjs` uses Electron's documented manual layout: copy the prebuilt `Electron.app`, add `Resources/app` (main + preload) and `Resources/web` (static export), set the Info.plist name/id, ad-hoc sign, then `hdiutil` → dmg. The security setting stays on. The main process finds the web root on disk (the bundle keeps Electron's executable name, so `app.isPackaged` is false).
+- **Consequences:** Unsigned, macOS-only build for now. Real signing, notarisation, icons, Windows/Linux and auto-update get revisited in Phase 5 (electron-builder may work by then, or use Electron Forge). If `node_modules/electron/dist` is incomplete after install, re-extract the cached zip with `ditto -x -k` (see `06-PROGRESS.md` Known issues).

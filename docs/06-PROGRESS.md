@@ -2,26 +2,21 @@
 
 ## Current state
 - **Product:** CHESS REALMS (ADR-010).
-- **Phase:** 1 — Playable Chess Prototype, **in progress**. Steps 1–8 of `12-PHASE1-PLAN.md` are done; step 9 (Electron) has code written but Electron isn't installed yet; step 10 (docs + owner play-test) is in progress.
-- **Code (uncommitted at the end of session 2):**
-  - Scope renamed to `@chess-realms/*`; web code now lives in `apps/web/src/{app,game/{state,board,characters,camera,combat},ui}`.
-  - `packages/factions`: Dominion / Covenant manifests, colour mapping (swappable), pawn variants, L* contrast check.
-  - Stone battlefield: instanced bevelled tiles in two territories, rune seam, dais and rim frame, glowing coordinates, decal highlights (select, move, capture, last move, check pulse, hover), colour-blind variant.
-  - Placeholder characters: 6 types × 2 factions plus 3 pawn variants; 4 draw calls each; living-stone shader with `uAwaken` (cracks glow on select, move and battle); "Placeholder art" tag.
-  - Camera controller: White / Black / Top / Free presets with 0.8 s transitions, keys 1–4 and R, fit-to-viewport, auto-turn, main-menu orbit.
-  - UI shell: main menu, setup, select faction, settings, credits, pause, HUD (turn banner, check/checkmate notices, faction player cards with clocks and captures, history drawer).
-  - Save/Continue: autosave after every move and every second while a clock runs; Continue restores FEN, history, clocks and mapping.
-  - Tests: 107 unit (chess-core 65, factions 12, animation 9, web stores/camera 21) plus 6 Playwright E2E, all green.
+- **Phase:** 1 — Playable Chess Prototype. **Steps 1–9 done; step 10 (owner play-test + sign-off) is next.**
+- **Code:** see the session 2 log below. Highlights: `@chess-realms/*` scope, `packages/factions`, stone battlefield, labelled placeholder characters with an awaken shader, camera presets, full UI shell (ADR-014), save/continue, Electron desktop build (ADR-017).
+- **Tests:** 107 unit (chess-core 65, factions 12, animation 9, web 21) + 6 Playwright E2E, all green.
+- **Desktop smoke test (2026-11-18, packaged app):** launches from `app://`, renders 3D (WebGL2), a 3D click-move plays e4, the save is written to `~/Library/Application Support/Chess Realms/save.json`, and kill -9 → relaunch → Continue restores the game.
+- **FPS (reference machine: Apple M4, packaged Electron app, 1440×868 window at 2× DPR, High preset, placeholders, idle board): 60.3 fps.** (Chrome measured 30 because of a browser frame cap, not the GPU.)
 
 ## Next steps
-1. **Owner:** OK to install Electron + electron-builder (downloads the Electron binary, ~100 MB, plus builder tooling) so step 9 can be run, packaged and smoke-tested.
-2. Step 9: `pnpm --filter @chess-realms/desktop start`, then `package` → dmg; check that the packaged app launches, renders 3D, plays a move and saves.
-3. Measure FPS with Chrome Energy Saver off, or in the Electron build, and record the result here (see Known issues).
-4. Step 10: owner play-test → Phase 2 sign-off. Owner, in parallel: Knight models (`08-CHARACTER-SPEC.md` §4), OQ-15.
-5. Housekeeping awaiting the owner's OK: GitHub remote, CI (needs `playwright install chromium`), Git LFS.
+1. **Owner play-test** of the desktop build (`apps/desktop/release/Chess-Realms-0.1.0-arm64.dmg`, or `pnpm --filter @chess-realms/desktop package`) and the browser build. Sign-off moves us to Phase 2.
+2. Owner, in parallel: generate the Knight rider + horse (`08-CHARACTER-SPEC.md` §4); decide OQ-15 before the Phase 2 Knight gate.
+3. Housekeeping awaiting the owner's OK: GitHub remote, CI (needs `playwright install chromium`), Git LFS (then CC0 stone PBR can replace the procedural textures, ADR-015).
 
 ## Known issues
-- **FPS not yet measured validly.** In the test browser, `requestAnimationFrame` is capped at 30 fps even with WebGL off (Chrome Energy Saver / automation), so Low/Medium/High all read 30. Re-measure without the cap.
+- In Chrome, rAF can be capped at 30 fps (Energy Saver / automation); measure FPS in the desktop build.
+- Shells started from VS Code have `ELECTRON_RUN_AS_NODE=1`; launch Electron with `env -u ELECTRON_RUN_AS_NODE …` or it acts as plain Node.
+- After `pnpm install`, `node_modules/electron/dist` may be incomplete (unzip fails under Node 26). Fix: `ditto -x -k ~/Library/Caches/electron/*/electron-v39.2.3-darwin-arm64.zip <electron>/dist` and write `Electron.app/Contents/MacOS/Electron` to `<electron>/path.txt`.
 - Placeholder knights read less clearly from behind (rider dominates the horse proxy).
 - Finisher poses still use the Phase 0 timelines (launch-and-tumble); Phase 3 replaces them with the crumble (ADR-003 amended).
 - Cinematic camera has no occlusion handling yet (Phase 2: fade occluders).
@@ -40,8 +35,8 @@
 - Step 6: UI shell as screens in one page (ADR-014); consolidated settings (battle length, move speed, auto-turn, 2D board, colour-blind, graphics, volumes).
 - Step 7: save/continue (localStorage, or the desktop bridge when present); `ChessGame.fromPgn` now keeps custom start FENs and restores positional endings. Clocks pause while a menu is open.
 - Step 8: rules tests per §8 (movement, castling edge cases, en passant expiry, all promotions, threefold, fifty-move), store tests, Playwright E2E (ADR-016).
-- Step 9: static export enabled; `apps/desktop` Electron shell written (app:// protocol, atomic save file, Quit). Not installed or run yet.
-- Measured: rAF capped at 30 fps in the test Chrome (cap, not GPU), so no valid FPS number yet.
+- Step 9: static export; `apps/desktop` Electron shell (app:// protocol, atomic save file, Quit); packaging per ADR-017; smoke test passed; 60.3 fps measured in the packaged app.
+- Owner decisions this session: install Electron (yes), commit on master (yes).
 
 ### 2026-11-18 — Session 1g: CHESS REALMS Phase 0
 - Owner supplied the CHESS REALMS master brief (desktop-first, living stone statues, two factions, audience Everyone).

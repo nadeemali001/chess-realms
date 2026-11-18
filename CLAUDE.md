@@ -7,7 +7,7 @@
 
 All names, characters and art are **original IP** (ADR-002); no franchise references.
 
-**Current status:** Phase 1 in progress: steps 1–8 done, step 9 (Electron) written but not yet installed or run. See `docs/06-PROGRESS.md`.
+**Current status:** Phase 1 steps 1–9 done; waiting on the owner play-test (step 10) before Phase 2. See `docs/06-PROGRESS.md`.
 
 ## Document map (read in this order when context is lost)
 | File | Purpose |
@@ -45,7 +45,10 @@ pnpm --filter @chess-realms/web dev          # web app on :3000
 pnpm --filter @chess-realms/server dev       # socket server on :4000 (GET /health)
 pnpm test                                    # vitest (chess-core, animation)
 pnpm typecheck                               # tsc across all packages
+pnpm --filter @chess-realms/web e2e          # Playwright E2E (installed Chrome)
+pnpm --filter @chess-realms/desktop package  # web export + macOS .app/.dmg in apps/desktop/release
 ```
+Electron from a VS Code shell: unset `ELECTRON_RUN_AS_NODE` first (see `docs/06-PROGRESS.md` Known issues).
 Toolchain: Node 26 (Homebrew), pnpm 12, Next 16, React 19, three r187, TypeScript 7.
 pnpm 12 blocks dependency build scripts unless they're listed under `allowBuilds` in `pnpm-workspace.yaml` (esbuild is allowed). If an install gets interrupted, delete `pnpm-lock.yaml` and all `node_modules` and reinstall.
 
@@ -54,5 +57,5 @@ pnpm 12 blocks dependency build scripts unless they're listed under `allowBuilds
 - Factions (data only): `packages/factions/src/{dominion,covenant,index}.ts`
 - Finisher timelines (pure): `packages/animation/src/index.ts`
 - Web app (`apps/web/src`): `game/state/{gameStore,settingsStore,save,pieces}.ts` (dev handles: `window.__chessRealms`, `__chessRealmsSettings`, `__chessRealmsUi`, `__chessRealmsCamera`) · `game/GameScene.tsx` · `game/board/` (BoardManager, stone textures) · `game/characters/` (CharacterManager, placeholders, stone material) · `game/camera/` (presets, controller) · `game/combat/` (finisher store/FX) · `ui/` (GameApp shell, menus, HUD, dialogs, 2D board)
-- Desktop shell: `apps/desktop/src/{main,preload}.cjs` (Electron; loads `apps/web/out` via `app://`)
+- Desktop shell: `apps/desktop/src/{main,preload}.cjs` (Electron; loads `apps/web/out` via `app://`), packaging `apps/desktop/scripts-package.cjs` (ADR-017)
 - Tests: `pnpm test` (vitest) · `pnpm --filter @chess-realms/web e2e` (Playwright, uses installed Chrome)

@@ -9,7 +9,10 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 
 const DEV_URL = process.env.CR_DEV_URL;
-const WEB_ROOT = app.isPackaged ? path.join(process.resourcesPath, 'web') : path.join(__dirname, '..', '..', 'web', 'out');
+// Packaged: Resources/web. From the repo: apps/web/out. (Checked on disk: the bundle keeps Electron's
+// executable name, so app.isPackaged can't be relied on.)
+const BUNDLED_WEB = path.join(process.resourcesPath, 'web');
+const WEB_ROOT = require('node:fs').existsSync(path.join(BUNDLED_WEB, 'index.html')) ? BUNDLED_WEB : path.join(__dirname, '..', '..', 'web', 'out');
 const SAVE_FILE = () => path.join(app.getPath('userData'), 'save.json');
 
 protocol.registerSchemesAsPrivileged([
@@ -29,7 +32,11 @@ function serveExport() {
       // Unknown route: fall back to the app shell (single-page app).
       if (!path.extname(rel)) file = path.join(WEB_ROOT, 'index.html');
     }
-    return net.fetch(pathToFileURL(file).toString());
+    try {
+      return await net.fetch(pathToFileURL(file).toString());
+    } catch {
+      return new Response('Not found', { status: 404 });
+    }
   });
 }
 
