@@ -77,3 +77,20 @@ Add new entries at the bottom. Never delete entries; supersede them instead.
 - **Date:** 2026-11-18 · **Status:** Accepted (owner approved Phase 0 as written, 2026-11-18)
 - **Context:** The brief asks whether Godot or Unity would give a significantly better result.
 - **Decision:** Keep Three.js/R3F + TypeScript (existing tested code, shared TS with a future server, browser builds). Checkpoint at the end of Phase 2 with real characters; Godot 4 is the fallback. Trade-offs in `02-ARCHITECTURE.md` §2.1.
+
+### ADR-014 — Menus are screens in one page, not Next.js routes
+- **Date:** 2026-11-18 · **Status:** Accepted (Phase 1 step 6; deviates from the `/` + `/play` routes sketched in `12-PHASE1-PLAN.md`)
+- **Context:** The main menu shows the dormant battlefield slowly circling; the game shows the same scene. The desktop build loads a static export.
+- **Decision:** One page (`/`). `ui/uiStore` switches between the Menu and Play screens and overlays (setup, pause, settings, faction, credits). The WebGL canvas stays mounted throughout.
+- **Consequences:** No canvas teardown or shader recompiles when entering or leaving a game; no client-side routing to break under `app://` in Electron. Deep links to a game screen aren't possible (not needed for 1.0).
+
+### ADR-015 — Procedural placeholder stone textures until CC0 PBR sets are added
+- **Date:** 2026-11-18 · **Status:** Accepted (Phase 1 step 3)
+- **Context:** The plan calls for CC0 stone PBR (ambientCG / Poly Haven). Adding them means downloading third-party files and setting up Git LFS (housekeeping still awaiting the owner's OK).
+- **Decision:** `game/board/stoneTexture.ts` generates tileable limestone/basalt albedo, bump and roughness maps on a canvas at startup. Tiles vary their UV offset per instance to hide repetition. The API matches what a texture loader would return, so CC0 sets can replace it without touching the board code.
+- **Consequences:** No asset downloads or licences yet. Lower fidelity than scanned PBR; tracked as 🧱 in `10-ASSET-INVENTORY.md`.
+
+### ADR-016 — Test stack: vitest in node for stores, Playwright on the installed Chrome
+- **Date:** 2026-11-18 · **Status:** Accepted (Phase 1 step 8)
+- **Decision:** Store tests run in vitest's node environment (storage access is guarded, so jsdom isn't needed). Playwright E2E drives the accessible 2D board through the real UI, using the locally installed Google Chrome (`channel: 'chrome'`) so no browser download is needed. On CI (`CI=1`) it uses Playwright's bundled Chromium.
+- **Consequences:** CI must run `playwright install chromium`. E2E covers menus, a full checkmate game, stalemate, timeout (fake clock), save/continue and pause.

@@ -1,5 +1,5 @@
 /**
- * chess-core — authoritative game state for Living Chess (ADR-004).
+ * chess-core — authoritative game state for Chess Realms (ADR-004).
  *
  * Rules come from chess.js. Every applied move returns a list of GameEvents
  * that the presentation layer turns into animations and finishers. Endings that
@@ -78,9 +78,23 @@ export class ChessGame {
     this.startFen = this.chess.fen();
   }
 
+  /**
+   * Rebuild a game from PGN (save/continue). Keeps a custom start position (FEN header) and
+   * restores a positional ending (checkmate, stalemate, …) if the last move produced one.
+   * Throws if the PGN is invalid.
+   */
   static fromPgn(pgn: string): ChessGame {
-    const g = new ChessGame();
-    g.chess.loadPgn(pgn);
+    const tmp = new Chess();
+    tmp.loadPgn(pgn);
+    const headers = tmp.getHeaders();
+    const g = new ChessGame(headers.FEN);
+    for (const san of tmp.history()) g.chess.move(san);
+    for (const [k, v] of Object.entries(headers)) if (k !== 'Result') g.chess.setHeader(k, v);
+    const last = g.chess.history({ verbose: true }).at(-1);
+    if (last) {
+      const over = g.positionalEnding(last.color);
+      if (over) g.end(over);
+    }
     return g;
   }
 
@@ -141,10 +155,10 @@ export class ChessGame {
   board() { return this.chess.board(); }
 
   /** Legal moves, optionally only for the piece on `from`. Empty once the game is over. */
-  legalMoves(from?: Square): { from: Square; to: Square; promotion?: PromotionPiece; san: string }[] {
+  legalMoves(from?: Square): { from: Square; to: Square; promotion?: PromotionPiece; san: string; capture: boolean }[] {
     if (this.ending) return [];
     const moves = from ? this.chess.moves({ square: from, verbose: true }) : this.chess.moves({ verbose: true });
-    return moves.map((m) => ({ from: m.from, to: m.to, promotion: m.promotion as PromotionPiece | undefined, san: m.san }));
+    return moves.map((m) => ({ from: m.from, to: m.to, promotion: m.promotion as PromotionPiece | undefined, san: m.san, capture: !!m.captured }));
   }
 
   /** Apply a move. Returns its events, or `null` if the move is illegal or the game is over. */

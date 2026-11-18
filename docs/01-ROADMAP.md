@@ -20,19 +20,19 @@ Phases follow the CHESS REALMS brief (2026-11-18). Work done earlier under "Livi
 
 **Exit:** owner approves the architecture, engine choice and Phase 1 plan.
 
-## Phase 1 — Playable Chess Prototype 🟨 (partly built before the brief)
+## Phase 1 — Playable Chess Prototype 🟨 (steps 1–8 done; desktop smoke test and owner play-test remain)
 Already working (from the earlier work, verified in the browser): full rules via chess.js (check, mate, stalemate, castling, en passant, promotion picker, all draw conditions), click and drag selection, legal-move highlighting, last-move and check markers, move history with review, undo, restart, clocks, resign/draw, 2D fallback board, orbit camera with fit and auto-turn. 33 unit tests.
 
 Remaining (detailed in `12-PHASE1-PLAN.md`):
-- [ ] Restructure into the game systems and rename to `@chess-realms/*`
-- [ ] Two factions: Dominion / Covenant materials, rune colours, territories
-- [ ] Stone battlefield board (tiles, two territories, rune rim, engraved coordinates)
-- [ ] Placeholder **characters** (not tokens), labelled as placeholders, with correct proportions, facing and sockets
-- [ ] Camera controller: presets, smooth zoom and transitions, limits
-- [ ] UI: main menu, faction select, setup, pause menu, basic settings, check/checkmate notifications, HUD layout
-- [ ] Save / Continue (autosave)
-- [ ] Per-piece movement tests and a scripted full-game UI test (Playwright)
-- [ ] Electron shell smoke test (packaged build launches and renders)
+- [x] Restructure into the game systems and rename to `@chess-realms/*`
+- [x] Two factions: Dominion / Covenant materials, rune colours, territories
+- [x] Stone battlefield board (tiles, two territories, rune rim, engraved coordinates)
+- [x] Placeholder **characters** (not tokens), labelled as placeholders, with correct proportions, facing and sockets
+- [x] Camera controller: presets, smooth zoom and transitions, limits
+- [x] UI: main menu, faction select, setup, pause menu, basic settings, check/checkmate notifications, HUD layout
+- [x] Save / Continue (autosave)
+- [x] Per-piece movement tests and a scripted full-game UI test (Playwright)
+- [ ] Electron shell smoke test (packaged build launches and renders). Code written; waiting on the Electron install
 
 **Exit:** a full hot-seat game with both factions, played from the main menu in the packaged desktop build, all rules tests green.
 

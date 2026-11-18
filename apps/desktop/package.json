@@ -1,0 +1,21 @@
+{
+  "name": "@chess-realms/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Chess Realms desktop shell (Electron)",
+  "main": "src/main.cjs",
+  "scripts": {
+    "web:export": "pnpm --filter @chess-realms/web build",
+    "dev": "CR_DEV_URL=http://localhost:3000 electron .",
+    "start": "pnpm web:export && electron .",
+    "package": "pnpm web:export && electron-builder --mac dmg --publish never"
+  },
+  "build": {
+    "appId": "com.chessrealms.app",
+    "productName": "Chess Realms",
+    "directories": { "output": "release" },
+    "files": ["src/**/*", "package.json"],
+    "extraResources": [{ "from": "../web/out", "to": "web" }],
+    "mac": { "category": "public.app-category.board-games", "target": ["dmg"], "identity": null }
+  }
+}

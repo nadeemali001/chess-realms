@@ -154,3 +154,38 @@ describe('history helpers', () => {
     expect(ChessGame.fromPgn(g.pgn()).fen).toBe(g.fen);
   });
 });
+
+describe('fromPgn (save/continue)', () => {
+  it('round-trips moves, FEN and headers', () => {
+    const g = new ChessGame();
+    g.setHeaders({ Event: 'Test' });
+    for (const m of ['e4', 'e5', 'Nf3', 'Nc6', 'Bb5']) g.move(m);
+    const r = ChessGame.fromPgn(g.pgn());
+    expect(r.fen).toBe(g.fen);
+    expect(r.history).toEqual(g.history);
+    expect(r.pgn()).toContain('[Event "Test"]');
+    expect(r.isGameOver).toBe(false);
+  });
+
+  it('keeps a custom start position', () => {
+    const fen = 'rnbqkbnr/pp1ppppp/8/8/8/2p5/PP1PPPPP/RNBQKBNR w KQkq - 0 1';
+    const g = new ChessGame(fen);
+    g.move('Nxc3');
+    const r = ChessGame.fromPgn(g.pgn());
+    expect(r.startFen).toBe(fen);
+    expect(r.fen).toBe(g.fen);
+    expect(r.fenAt(0)).toBe(fen);
+  });
+
+  it('restores a checkmate ending', () => {
+    const g = new ChessGame();
+    for (const m of ['f3', 'e5', 'g4', 'Qh4#']) g.move(m);
+    const r = ChessGame.fromPgn(g.pgn());
+    expect(r.result?.reason).toBe('checkmate');
+    expect(r.result?.result).toBe('0-1');
+  });
+
+  it('rejects an invalid PGN', () => {
+    expect(() => ChessGame.fromPgn('1. e4 e5 2. Ke3 Ke6 3. Qh7')).toThrow();
+  });
+});

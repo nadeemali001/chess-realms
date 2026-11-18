@@ -1,5 +1,5 @@
 {
-  "name": "living-chess",
+  "name": "chess-realms",
   "private": true,
   "packageManager": "pnpm@12.3.4",
   "scripts": {

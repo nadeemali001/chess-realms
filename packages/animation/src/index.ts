@@ -1,12 +1,12 @@
 /**
- * @living-chess/animation — pure, renderer-agnostic finisher timelines (ADR-004).
+ * @chess-realms/animation — pure, renderer-agnostic finisher timelines (ADR-004).
  *
  * Every function here is a deterministic function of timeline time `tl` (ms), so
  * slow-motion, playback speed and skipping all fall out of one mapping:
  * real elapsed ms → timelineTime() → sample poses / camera / particles.
  * The renderer (R3F in apps/web) only applies the numbers.
  */
-import type { Color, PieceType, Square } from '@living-chess/chess-core';
+import type { Color, PieceType, Square } from '@chess-realms/chess-core';
 
 export type Vec3 = [number, number, number];
 export type FinisherMode = 'full' | 'short' | 'off';

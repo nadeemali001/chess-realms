@@ -1,5 +1,5 @@
 {
-  "name": "@living-chess/animation",
+  "name": "@chess-realms/animation",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@living-chess/chess-core": "workspace:*"
+    "@chess-realms/chess-core": "workspace:*"
   },
   "devDependencies": {
     "vite": "8.3.8",

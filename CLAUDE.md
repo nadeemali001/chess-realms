@@ -7,7 +7,7 @@
 
 All names, characters and art are **original IP** (ADR-002); no franchise references.
 
-**Current status:** Phase 0 approved (2026-11-18). Phase 1 is next: follow `docs/12-PHASE1-PLAN.md` step by step, starting at step 1.
+**Current status:** Phase 1 in progress: steps 1–8 done, step 9 (Electron) written but not yet installed or run. See `docs/06-PROGRESS.md`.
 
 ## Document map (read in this order when context is lost)
 | File | Purpose |
@@ -41,8 +41,8 @@ Next.js + TypeScript · React Three Fiber (Three.js) · chess.js · Stockfish (W
 ## Commands (run from repo root)
 ```bash
 pnpm install                                 # install all workspaces
-pnpm --filter @living-chess/web dev          # web app on :3000
-pnpm --filter @living-chess/server dev       # socket server on :4000 (GET /health)
+pnpm --filter @chess-realms/web dev          # web app on :3000
+pnpm --filter @chess-realms/server dev       # socket server on :4000 (GET /health)
 pnpm test                                    # vitest (chess-core, animation)
 pnpm typecheck                               # tsc across all packages
 ```
@@ -50,7 +50,9 @@ Toolchain: Node 26 (Homebrew), pnpm 12, Next 16, React 19, three r187, TypeScrip
 pnpm 12 blocks dependency build scripts unless they're listed under `allowBuilds` in `pnpm-workspace.yaml` (esbuild is allowed). If an install gets interrupted, delete `pnpm-lock.yaml` and all `node_modules` and reinstall.
 
 ## Where things live
-- Rules + event stream: `packages/chess-core/src/index.ts`
-- Finisher timelines (pure): `packages/animation/src/index.ts` (`planFinisher`, `attackerPose`, `victimPose`, `cameraShot`, `shardAt`)
-- Game state (zustand): `apps/web/lib/gameStore.ts` (dev: `window.__livingChess`); presentation pieces: `lib/pieces.ts`; finisher state: `lib/finisherStore.ts`
-- UI: `components/GameApp.tsx` (layout), `BoardScene.tsx` (3D), `Board2D.tsx`, `GamePanel.tsx`, `GameDialogs.tsx`, `FinisherFX.tsx`, `FinisherOverlay.tsx`
+- Rules + event stream: `packages/chess-core/src/index.ts` (rules tests: `rules.test.ts`)
+- Factions (data only): `packages/factions/src/{dominion,covenant,index}.ts`
+- Finisher timelines (pure): `packages/animation/src/index.ts`
+- Web app (`apps/web/src`): `game/state/{gameStore,settingsStore,save,pieces}.ts` (dev handles: `window.__chessRealms`, `__chessRealmsSettings`, `__chessRealmsUi`, `__chessRealmsCamera`) · `game/GameScene.tsx` · `game/board/` (BoardManager, stone textures) · `game/characters/` (CharacterManager, placeholders, stone material) · `game/camera/` (presets, controller) · `game/combat/` (finisher store/FX) · `ui/` (GameApp shell, menus, HUD, dialogs, 2D board)
+- Desktop shell: `apps/desktop/src/{main,preload}.cjs` (Electron; loads `apps/web/out` via `app://`)
+- Tests: `pnpm test` (vitest) · `pnpm --filter @chess-realms/web e2e` (Playwright, uses installed Chrome)

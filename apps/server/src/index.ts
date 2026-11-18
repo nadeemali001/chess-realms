@@ -1,5 +1,5 @@
 /**
- * Living Chess realtime server — Phase 0 stub.
+ * Chess Realms realtime server — Phase 0 stub.
  * Phase 5 adds matchmaking, authoritative move validation via chess-core, and server clocks (ADR-006).
  */
 import { createServer } from 'node:http';
@@ -18,7 +18,7 @@ const http = createServer((req, res) => {
 const io = new Server(http, { cors: { origin: process.env.WEB_ORIGIN ?? 'http://localhost:3000' } });
 
 io.on('connection', (socket) => {
-  socket.emit('hello', { server: 'living-chess', phase: 0 });
+  socket.emit('hello', { server: 'chess-realms', phase: 0 });
 });
 
-http.listen(PORT, () => console.log(`living-chess server on :${PORT}`));
+http.listen(PORT, () => console.log(`chess-realms server on :${PORT}`));
