@@ -1,23 +1,30 @@
-# Living Chess — AI Context Entry Point
+# CHESS REALMS — AI Context Entry Point
 
 > **Read this first in every session.** It points to everything needed to resume work without prior chat history.
 
 ## What this is
-A web chess game where the pieces are *alive*: each piece moves in character (the knight gallops, the rook rumbles, the queen glides) and every capture plays a short, themed, cinematic **Finisher** — dramatic and over-the-top, but stylized rather than gory. It has three play modes (vs AI, local 2-player, online matchmaking), player reputation, and a **Learn** academy that teaches chess from zero up to strategy.
+**CHESS REALMS** (formerly "Living Chess", ADR-010): a desktop-first, cinematic 3D chess game. Every piece is a living stone statue that **awakens** when commanded, physically travels its real chess path (knights gallop and leap), fights a short battle on captures (loser crumbles into stone fragments), and **returns to stone**. Two original factions: Sunforged Dominion (White) and Umbral Covenant (Black). Audience Everyone, free. Release 1.0 = local hot-seat + vs AI; online and Learn come after 1.0.
 
-The theme and characters are **original IP**. Do not use Harry Potter, Mortal Kombat or any other franchise's names, characters, art, sounds or catchphrases (see `docs/05-DECISIONS.md`, ADR-002).
+All names, characters and art are **original IP** (ADR-002); no franchise references.
+
+**Current status:** Phase 0 approved (2026-11-18). Phase 1 is next: follow `docs/12-PHASE1-PLAN.md` step by step, starting at step 1.
 
 ## Document map (read in this order when context is lost)
-| File | Purpose | Update when… |
-|---|---|---|
-| `docs/06-PROGRESS.md` | **Current state**, what was done last, what is next | End of every working session |
-| `docs/01-ROADMAP.md` | Phases, milestones, exit criteria | A phase starts/ends or scope changes |
-| `docs/00-VISION.md` | Product vision, pillars, audience | Rarely |
-| `docs/03-GAME-DESIGN.md` | Piece personalities, finishers, themes, modes, reputation, Learn | Any gameplay change |
-| `docs/02-ARCHITECTURE.md` | Tech stack, system design, data model | Any tech choice changes |
-| `docs/04-ART-AUDIO.md` | Art direction, asset pipeline, animation specs | Asset decisions |
-| `docs/05-DECISIONS.md` | Architecture/decision log (ADRs) | Every non-trivial decision |
-| `docs/07-OPEN-QUESTIONS.md` | Unresolved questions for the owner | Questions asked/answered |
+| File | Purpose |
+|---|---|
+| `docs/06-PROGRESS.md` | **Current state**, last session, next steps (read first) |
+| `docs/01-ROADMAP.md` | Phases 0–5 (+ post-1.0) with status |
+| `docs/12-PHASE1-PLAN.md` | Step-by-step plan for the current build phase |
+| `docs/00-VISION.md` | Vision, core loop, pillars, product facts |
+| `docs/02-ARCHITECTURE.md` | Current code audit, tech selection, game systems, repo structure, perf budget |
+| `docs/03-GAME-DESIGN.md` | Factions, piece identities, turn flow, combat, modes, UI, rules coverage |
+| `docs/08-CHARACTER-SPEC.md` | Per-piece character specs, technical asset spec, placeholder rules, AI prompts |
+| `docs/09-ANIMATION-SPEC.md` | 12-state machine, clips, stone material, paths, combat beats |
+| `docs/04-ART-AUDIO.md` | Visual direction, board, environment, VFX, audio |
+| `docs/10-ASSET-INVENTORY.md` | Every asset with status + placeholder→final pipeline |
+| `docs/11-RISKS.md` | Risk register |
+| `docs/05-DECISIONS.md` | ADR log |
+| `docs/07-OPEN-QUESTIONS.md` | Questions for the owner |
 
 ## Working rules for AI assistants
 1. Start by reading `docs/06-PROGRESS.md`, then the phase section of `docs/01-ROADMAP.md`.
@@ -26,6 +33,7 @@ The theme and characters are **original IP**. Do not use Harry Potter, Mortal Ko
 4. Before ending a session, append an entry to the log in `docs/06-PROGRESS.md` and update "Current state" and "Next steps".
 5. Chess rules come from a proven library (chess.js); never hand-roll move legality.
 6. Gameplay logic must never depend on animations. Animations are presentation only and must be skippable.
+7. Never call a placeholder a finished asset; track asset status in `docs/10-ASSET-INVENTORY.md`.
 
 ## Stack (summary — details in docs/02-ARCHITECTURE.md)
 Next.js + TypeScript · React Three Fiber (Three.js) · chess.js · Stockfish (WASM) · Node game server with Socket.IO · PostgreSQL + Prisma · Redis · pnpm monorepo (Turborepo).

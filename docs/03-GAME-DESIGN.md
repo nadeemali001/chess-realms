@@ -1,81 +1,73 @@
-# 03 — Game Design
+# 03 — Game Design Document (CHESS REALMS)
 
-## 1. Piece personalities (Theme #1 "Kingdom" as reference)
-Each piece has: **idle**, **signature move**, **threatened reaction**, **attack style**, **death style**.
+## 1. Fantasy and tone
+Two ancient realms settle their war on the **Sundered Field**, an enchanted stone battlefield where their armies sleep as statues until commanded. The tone is dark medieval fantasy: solemn, weighty and magical. Violence is fantasy combat rated for **Everyone**: weapons clash and defeated warriors **crumble into glowing stone fragments**. There is no blood and no dismemberment.
 
-| Piece | Character | Signature movement | Idle / reactions | Attack style |
-|---|---|---|---|---|
-| ♟ Pawn | Eager foot soldier | Marches in step; 2-square opening = short charge | Shifts shield; trembles when attacked | Spear thrust, shield bash |
-| ♞ Knight | Living warhorse with rider | **Gallops** along the L, leaping over pieces in an arc, lands with a dust burst | Paws the ground, snorts, tosses mane | **Rears up and strikes with its front hooves** |
-| ♝ Bishop | Battle mage / monk | Glides diagonally, robes trailing, rune trail on the floor | Reads a floating tome | Arcane bolt, staff sweep |
-| ♜ Rook | Walking stone tower / golem | **Rumbles** straight, the board shakes slightly, debris falls | Crumbles a little and resettles | Body slam; crushes from above |
-| ♛ Queen | Warrior-sorceress | Fast, elegant dash with an afterimage trail | Twirls a blade, looks around regally | Blade flurry + spell finisher |
-| ♚ King | Old armored monarch | One heavy step, cape sweep | Adjusts crown; **sweats and looks around in check** | Royal greatsword strike (rare, so it feels special) |
+All names, characters and visuals are original (ADR-002). "Living chess" is a general idea; we use no franchise names, characters, designs or sounds.
 
-Special moves:
-- **Castling:** king and rook swap places with a shield-raise "fortify" moment.
-- **En passant:** a sneaky sidestep strike from behind.
-- **Promotion:** the pawn glows, lifts off the ground and transforms into the new piece.
-- **Checkmate:** the king drops his sword and kneels; the board dims; the winning side cheers.
-
-## 2. Finishers (capture cinematics)
-- **Structure:** Approach (0.5 s) → Clash (0.8–1.5 s) → Finish (0.6–1 s) → Settle (0.3 s). Target length is 2.5 s; 4 s maximum.
-- **Matrix:** every attacker has a generic finisher against any victim, plus **signature pairs** (e.g. Knight × Rook: the horse kicks the tower down). We start with 6 generic + 6 signature finishers per theme.
-- **Variety:** 2–3 variants per attacker, picked at random, so repeats don't get boring.
-- **Death styles (no gore):** shatter into stone shards, dissolve into embers, launched off the board, turned to stone and toppled, a magic poof.
-- **Camera:** a cinematic cut to a low angle, brief slow-mo on impact, small screen shake, then back to the board camera.
-- **Rarity tiers:** Common finishers come free. Epic and Legendary finishers are unlocked through play (achievements, level-ups, streaks).
-- **Settings:** Full / Short (the impact moment only, under 1 s) / Off. Click, space or Esc to skip. In online blitz and bullet the default is Short.
-- **Final blow:** the move that delivers checkmate gets a special, longer "Last Stand" finisher (up to 6 s) that gets saved as a shareable clip.
-
-## 3. Themes
-Each theme is a full set: 6 piece models, movement styles, finishers, board, environment, music and SFX.
-| # | Theme | Board/arena | Flavor |
-|---|---|---|---|
-| 1 | **Kingdom** (launch) | Stone courtyard at dusk | Knights, golems, mages |
-| 2 | **Samurai** | Cherry-blossom dojo | Ronin pawns, kirin knight, pagoda rooks |
-| 3 | **Norse** | Frozen fjord | Shieldmaidens, wolf-riders, rune stones |
-| 4 | **Mech** | Neon cyber-arena | Drones, mech walkers, laser finishers |
-| 5 | **Undead vs Celestial** (asymmetric) | Shattered sky temple | Each side has a different army |
-| 6 | **Pharaoh** | Desert temple | Scarabs, sphinx knight, obelisk rook |
-
-Players can pick a different theme for each side (my samurai vs your Norse).
-
-## 4. Modes
-- **Vs AI:** 8 levels plus named AI personas ("Sir Blunder" Lv1 … "The Iron Regent" Lv8). Undo and hints allowed in unrated games.
-- **Local 2-Player (hot-seat):** the camera auto-rotates each turn (optional), with shared clocks.
-- **Online:** Quick Match (rated, by time control), Play a Friend (link), Rematch, Spectate.
-- **Time controls:** Bullet 1+0 · Blitz 3+2, 5+0 · Rapid 10+0, 15+10 · Casual (no clock).
-
-## 5. Reputation & progression
-Two separate axes, so skill and behaviour don't get mixed:
-1. **Skill Rating (Glicko-2):** one per time control, shown as a number plus a League (Squire → Knight → Baron → Duke → Archmage → Grandmaster).
-2. **Honor (0–100, starts at 80):**
-   - \+ for finishing games, accepting rematches, being rated well by opponents ("good game" thumbs-up)
-   - − for abandoning, stalling on a lost position, reports that moderators confirm
-   - Low honor puts you in a low-honor matchmaking pool and turns off chat. High honor earns cosmetic auras.
-3. **XP & Level:** from any game, lesson or puzzle; unlocks finishers, themes, titles and frames.
-4. **Badges:** "First Blood", "Horse Whisperer" (50 knight captures), "Pawn Storm", "Comeback Kid", "Scholar" (Learn chapter complete)…
-5. **Profile card:** avatar, league crest, honor aura, favorite piece, signature finisher, recent form (W/L/D dots).
-
-## 6. Learn Academy
-| Track | Content | Format |
+## 2. Factions (launch)
+| | **Sunforged Dominion** (White) | **Umbral Covenant** (Black) |
 |---|---|---|
-| **Basics** | The board, each piece (taught *by that piece character*), check, mate, special moves | Guided interactive mini-levels |
-| **Tactics** | Fork, pin, skewer, discovered attack, deflection, decoy, back-rank | Rated puzzles |
-| **Checkmate patterns** | Back-rank, smothered, Anastasia, Arabian, ladder… | Puzzle drills |
-| **Openings** | Principles (center, develop, king safety), then Italian, Ruy Lopez, Sicilian, Queen's Gambit, London, Caro-Kann | Explorer + quizzes |
-| **Strategy** | Pawn structure, outposts, open files, bishop pair, prophylaxis | Annotated model games |
-| **Endgames** | K+Q vs K, K+R vs K, opposition, Lucena, Philidor | Practice vs engine |
-| **How engines think** | Minimax, alpha-beta pruning, evaluation functions, search depth: you watch the AI's search tree grow live | Interactive visualizer |
-| **Coach** | Post-game review that marks blunders and mistakes, explains *why* in plain language, and suggests a lesson | Engine + LLM |
+| Material | Pale limestone and weathered marble, gilded bronze trim | Dark basalt and obsidian, blackened iron trim |
+| Runes / magic | Warm gold-white runes, sunfire sparks, halo motes | Violet runes with ember cores, smoke wisps, shadow motes |
+| Armour language | Rounded plate, layered tabards, sun-disc emblems, open helms | Angular plate, spikes and ridges, crescent emblems, closed visors |
+| Weapons | Longswords, kite shields, glaives | Curved blades, tower shields, halberds |
+| Territory on board | Ranks 1–4: sunlit limestone, carved sun glyphs, warm fog | Ranks 5–8: shadowed basalt, carved moon glyphs, cool fog |
+| Sound palette | Bright chimes, bronze clangs | Low drones, iron scrapes |
 
-Each lesson is narrated by the relevant piece character ("I'm the Knight. I jump, I don't walk!"), which ties Learn to the living-piece identity.
+**Select Faction** chooses which army the human commands in vs-AI, and which army sits at the bottom in hot-seat. Chess colours stay fixed: Dominion is White and moves first. Swapping that mapping is a setting (OQ-12).
 
-## 7. Engagement ideas
-- **Daily puzzle** with a streak counter
-- **Weekly event:** a "Knights Only" variant or a featured theme
-- **Story campaign** (later): fight AI generals across themed lands, each with a rule twist
-- **Finisher replays:** auto-save your best capture of the game and share it as a GIF
-- **Piece mastery:** use one piece type a lot to level it up and unlock its legendary finisher
-- **Commentator voice lines** (optional): "Brutal!", "The tower falls!"
+## 3. Piece identities
+Full specs in `08-CHARACTER-SPEC.md`. Summary:
+| Piece | Identity | Movement personality | Signature combat |
+|---|---|---|---|
+| King | Ancient stone king, great crown, heavy armour, sword and shield | Slow, dignified walk; cape sways | Shield bash, then an overhead sword strike |
+| Queen | Warrior queen in elegant magical armour, crown, rune-glaive | Graceful, fast glide-run with an afterimage | Spinning glaive combo ending in a rune burst |
+| Knight | Armoured rider on a living stone warhorse | Gallops the L, **leaps over** intervening pieces | Horse rears, hooves strike; rider's lance follows |
+| Bishop | Hooded mystic guardian with a long staff | Diagonal step-glide; short rune "blink" trails between squares (visual only, the body still travels) | Staff slam with a rune shockwave |
+| Rook | Massive fortress guardian, tower-like armour, huge maul | Slow, heavy stomps; ground shakes | Leap and ground-pound with the maul |
+| Pawn | Foot soldiers with spear, shield and helmet; 3 variants per faction | Disciplined march; 2-square opening is a short charge | Spear thrust, shield shove |
+
+## 4. Turn flow
+1. **Select:** hover shows a faint rune ring. Clicking (or dragging) a piece of the side to move selects it: its runes flicker, its eyes open slightly, and legal squares light up (move = rune dot, capture = red rune ring). Illegal clicks give a soft "denied" cue.
+2. **Commit:** click a legal square, or release a drag on one. chess-core validates and applies the move **instantly**. The clock switches immediately in timed games.
+3. **Perform:** the Animation Controller plays awaken → travel → (battle) → return to stone. Inputs for the next move are accepted once the current performance finishes or is skipped (Space / Esc / click "Skip"). Settings: battle length Full / Short / Off; move speed 0.75×–2×.
+4. **Feedback:** the last move stays marked with a rune trail. Check shows a pulsing red rune circle under the king plus a "Check" banner. Checkmate gets a final cinematic (the king kneels and petrifies) and the result screen.
+
+## 5. Captures and combat
+Sequence (`09-ANIMATION-SPEC.md` §5): attacker awakens and **approaches** → defender awakens → short **duel** (attack, block or parry, decisive blow) → defender **death** (cracks spread, crumbles into stone fragments with a rune flash) → attacker **victory** beat → attacker steps onto the square → **returns to stone**.
+- Length: Full 2.5–4 s; Short ≤ 1.2 s (impact only); Off = instant crumble.
+- Variety: each attacker type has a generic duel plus signature duels against specific defenders (e.g., Rook vs Knight: maul knocks the horse off its feet). Two variants each where possible, to avoid repetition.
+- En passant: the pawn lunges sideways at the passing pawn, then steps to the destination square.
+- Promotion: the pawn kneels, the rune pillar engulfs it, and it rises as the chosen piece (character swap hidden by the effect).
+- Castling: king and rook awaken together; the rook strides past, the king steps behind its wall, and both petrify.
+
+Combat is **presentation only**: the outcome is already decided by chess-core, and nothing in a duel can fail or change the game.
+
+## 6. Modes
+| Mode | Release | Notes |
+|---|---|---|
+| Local 2-player (hot-seat) | 1.0 | Optional camera auto-turn to the side to move |
+| Vs AI | 1.0 | Stockfish WASM in a worker, 8 levels (ADR-005) |
+| Continue | 1.0 | Autosave after every move (PGN + settings); Continue resumes the last unfinished game |
+| Online | Post-1.0 | Same events over the network; the server runs chess-core |
+
+## 7. Interface
+- **Main menu** (3D background: the dormant armies under drifting fog; camera slowly circles): Play Game · Continue (disabled without a save) · Select Faction · Settings · Credits · Quit (desktop).
+- **Play Game → setup:** mode (Hot-seat / Vs AI + level), your faction, time control (None, 1+0, 3+2, 5+0, 10+0, 15+10).
+- **In-game HUD** (minimal, edge-anchored, collapsible):
+  - Top-left: Pause. Top-centre: turn banner ("Dominion to move") and check/checkmate notifications.
+  - Left and right edges: player cards (faction crest, clock, captured pieces as small stone icons, material lead).
+  - Right drawer: move history (SAN, click to review, ⏮ ◀ ▶ ⏭).
+  - Bottom-right: camera presets (White / Black / Top / Free).
+- **Pause menu:** Resume, Restart, Undo (local), Offer draw, Resign, Settings, Main menu.
+- **Settings:** graphics preset, resolution scale, battle length, move speed, camera auto-turn, colour-blind-safe highlights, volumes (master, music, SFX, ambience), language (English first), 2D board toggle (accessibility).
+- **Credits:** team, tools, and every third-party / AI asset with licence (generated from `assets/LICENSES.md`).
+
+Visual style of UI: carved-stone panels with thin gilt edges, a serif display face for headings, a clean sans for numbers and history. Low opacity, so the battlefield stays the hero.
+
+## 8. Rules coverage (must all be tested)
+Check · checkmate · stalemate · castling both sides (incl. through-check prohibition) · en passant · promotion to Q/R/B/N · threefold repetition · fifty-move rule · insufficient material · resignation · agreed draw · timeout (incl. timeout vs insufficient material) · undo · restart · move history and PGN/FEN export.
+
+## 9. Later (post-1.0; carried from the original vision)
+Online matchmaking with Glicko-2 ratings and Honor reputation; Learn academy (lessons narrated by the characters, puzzles, openings, "how engines think"); more realms and factions; shareable battle clips.

@@ -1,58 +1,33 @@
-# 04 — Art, Animation & Audio
+# 04 — Art Direction & Audio (CHESS REALMS)
 
-## Art direction (Kingdom theme, stylized 3D, gore-free)
-- **Style:** stylized 3D ("painterly hero" style: chunky proportions, readable silhouettes, saturated rim lighting). Easier to animate and to keep consistent than realism, and it runs better in browsers.
-- **Readability first:** from the default camera every piece type must be identifiable by silhouette alone. Sides are distinguished by palette (warm gold/ivory vs cool obsidian/violet) plus an emissive team rim.
-- **Target poly budget:** ~5–12k tris per piece, 1 × 1024² texture atlas per theme side.
+> Supersedes the earlier "stylized painterly Kingdom" direction (ADR-011). Characters: `08-CHARACTER-SPEC.md`. Animation: `09-ANIMATION-SPEC.md`. Assets and licences: `10-ASSET-INVENTORY.md`.
 
-## Asset sourcing: AI-generated 3D (decided, ADR-008)
-| Option | Cost | Speed | Quality/consistency |
-|---|---|---|---|
-| A. Commission a 3D artist + animator | High ($$$) | Slow | Best, fully custom |
-| B. Asset store packs (Synty, Quaternius, KayKit) + custom finishers | Low | Fast | Good; risk of a "generic" look |
-| C. AI 3D generation (Meshy, Tripo) + Mixamo/Cascadeur animation, cleaned up in Blender | Low–Med | Fast | Variable; needs cleanup |
+## 1. Visual direction
+- **Dark medieval fantasy, grounded and realistic.** Weathered stone, believable armour and weapons, physically based materials. No cartoon proportions, flat illustration or toy-like chess tokens.
+- **Magic is light.** The only saturated colours are rune emission: Dominion gold-white, Covenant violet with ember cores. Everything else is desaturated stone, iron, moss and fog.
+- **Cinematic lighting.** A low, warm key light from the Dominion side and a cool rim from the Covenant side split the field. Volumetric-looking fog layers sit near the ground. Bloom only on emissive runes, eyes and sparks.
+- **Readability beats realism.** At the default camera, piece type and side must read instantly (silhouette and value). Highlights for legal moves and check are clear even in the darkest areas.
 
-**Chosen:** Option C. Pipeline: generate in Meshy or Tripo → clean up and retopologise in Blender → rig and animate with Mixamo (auto-rig) or Cascadeur → export GLB (Draco/Meshopt, KTX2). Hand-keyed finisher motion is layered on in Blender where Mixamo clips fall short. Check each tool's terms permit commercial use of generated output.
+## 2. Battlefield (board)
+- 8×8 grid of individually modelled stone tiles (bevelled, slightly uneven heights ≤ 1 cm, chipped edges), raised on a stone dais.
+- **Two territories:** ranks 1–4 pale sun-bleached limestone with carved sun glyphs; ranks 5–8 dark basalt with carved moon glyphs. A cracked rune seam runs along the centre line.
+- Square colour (light/dark) stays distinguishable inside each territory: a value difference of at least 25% L*.
+- **Rune channels** carved around the board rim pulse softly. Coordinates a–h / 1–8 are engraved in the rim and glow faintly.
+- Highlights are projected decals on the tile surface: selected = gold ring, legal move = small rune dot, capture = red rune ring, last move = faint trail, check = pulsing red circle under the king. Colour-blind-safe mode adds shape differences.
 
-Licenses: every asset must permit commercial use in a web game. Track each one in `assets/LICENSES.md`.
+## 3. Environment
+Ruined amphitheatre on a cliff at dusk: broken pillars, faction banners, braziers, distant mountains (HDRI sky), drifting ground fog, slow falling ash and embers. Ambient life is limited to a few motes, banner cloth and flickering braziers, so nothing pulls the eye from the board.
 
-## Animation spec per piece
-Clips (GLB): `idle`, `idle_alt`, `move_start`, `move_loop`, `move_end`, `threatened`, `attack_<variant>`, `hit`, `death_<variant>`, `victory`, `check_panic` (king only).
-Root motion is OFF. The AnimationDirector drives position along the movement path (straight, L-arc or diagonal) so motion syncs exactly to board squares.
+## 4. VFX list
+Awakening dust and crack spread · rune flicker on select · footstep dust (Rook: heavy, with shake) · knight take-off/landing dust · bishop rune trail · queen afterimage · weapon trails · impact flash and sparks · stone-fragment crumble with rune flash · promotion rune pillar · check pulse · checkmate petrify wave.
 
-## Finisher authoring
-A finisher is a timeline JSON referencing clips, camera shots, VFX and SFX at timestamps:
-```json
-{ "id": "knight_hoof_strike", "attacker": "n", "victim": "*", "durationMs": 2600,
-  "tracks": [
-    { "t": 0,    "camera": "low_side_orbit" },
-    { "t": 0,    "attacker": "move_charge" },
-    { "t": 700,  "attacker": "attack_rear", "sfx": "neigh" },
-    { "t": 1250, "victim": "hit", "vfx": "impact_dust", "slowmo": 0.3, "shake": 0.4 },
-    { "t": 1500, "victim": "death_launch", "sfx": "stone_shatter" },
-    { "t": 2300, "camera": "board_default" } ] }
-```
-Short mode plays only the `t` window around the main impact.
+## 5. Audio
+| Layer | Content |
+|---|---|
+| Music | Calm "dormant" bed → tension layer when in check or on low clock → short battle sting on captures → victory/defeat cue. Adaptive cross-fades. |
+| Ambience | Wind, distant thunder, braziers, faint choir drone (Covenant side darker) |
+| Characters | Stone grind on awaken/return, footsteps per type (Rook heavy), hooves and snorts, armour clinks, weapon whooshes and clashes, crumble |
+| Magic | Rune hum on select, awakening shimmer, promotion swell |
+| UI | Soft stone clicks, denied tick, notification chimes |
 
-## Audio
-- Per-theme music: a calm "thinking" loop plus a tension layer that fades in on check or low clock
-- SFX: move sounds per piece (hooves, stone grind, robe swish), impacts, crowd reactions
-- Volume sliders: master, music, SFX, voice. Mute on blur.
-- Sources: commissioned or royalty-free with commercial license (tracked in `assets/LICENSES.md`)
-
-## AI model prompt library — Kingdom theme
-Shared style suffix for every prompt, so all pieces stay consistent:
-> `stylized hand-painted fantasy game character, chunky proportions, clean readable silhouette, standing on a round stone base, full body, T-pose or neutral standing pose, single character, no background, game-ready low poly`
-
-Team variants: **Light** = `ivory armor with gold trim, warm tones`. **Dark** = `obsidian armor with violet glowing runes, cool tones`.
-
-| Piece | Prompt (prepend to style suffix + team variant) | Rig |
-|---|---|---|
-| Pawn | `young foot soldier with round shield and short spear, small helmet` | Humanoid (Mixamo) |
-| Knight | `armored warhorse with a knight rider, horse in neutral four-legged stance, barding cloth` | Quadruped (Cascadeur / manual); rider is a separate mesh |
-| Bishop | `battle mage monk with tall hood, long robes, wooden staff with glowing crystal` | Humanoid |
-| Rook | `walking stone tower golem, crenellated top, stubby stone arms and legs, glowing window eyes` | Custom simple rig |
-| Queen | `warrior sorceress queen with slim crown, flowing cape, slender sword` | Humanoid |
-| King | `old bearded king in heavy plate armor, large crown, fur cape, greatsword` | Humanoid |
-
-Keep the generated source files, the prompts and seeds used, and the tool and date in `assets/LICENSES.md` for every model.
+Mixing: ducks ambience during battles; every bus has its own volume setting. Sources must be original, CC0, or licensed for commercial use (tracked in `assets/LICENSES.md`).

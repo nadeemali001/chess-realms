@@ -48,3 +48,32 @@ Add new entries at the bottom. Never delete entries; supersede them instead.
 - **Date:** 2026-11-18 · **Status:** Accepted (owner decision, OQ-6)
 - **Decision:** No payments, ads or paywalls. Themes and finishers are unlocked through play (XP, achievements).
 - **Consequences:** Keep running costs near zero: client-side Stockfish, free hosting tiers where possible, compressed assets on cheap object storage (R2 has no egress fees). Design the unlock system so cosmetic purchases could be added later without touching gameplay. Pay-to-win stays ruled out.
+
+---
+## CHESS REALMS brief (2026-11-18)
+
+### ADR-010 — Rename to CHESS REALMS; desktop-first; release scope
+- **Date:** 2026-11-18 · **Status:** Accepted (owner brief)
+- **Context:** The owner's CHESS REALMS brief redefines the product: desktop-first, cinematic, two fantasy factions of living stone statues, audience Everyone, free.
+- **Decision:** Product name **CHESS REALMS** (supersedes OQ-1 "Living Chess"). Release 1.0 = local hot-seat + vs AI on desktop. Online play, reputation and the Learn academy move to post-1.0 phases (pending OQ-11).
+- **Consequences:** Package scope rename to `@chess-realms/*` in Phase 1. Roadmap renumbered to the brief's phases 0–5.
+
+### ADR-003 (amended) — Audience Everyone
+- **Date:** 2026-11-18 · **Status:** Accepted
+- **Decision:** Target rating "Everyone" (mild fantasy combat). Defeated pieces crumble into stone fragments; no blood, no dismemberment, no "kicked off the board" humiliation beats. The Hoof Strike prototype's launch-and-tumble death gets replaced by a crumble in Phase 3.
+
+### ADR-011 — Art direction: realistic dark-fantasy living stone statues
+- **Date:** 2026-11-18 · **Status:** Accepted (supersedes the stylized painterly direction in the original 04-ART-AUDIO)
+- **Decision:** All characters are weathered stone statues that awaken (glowing cracks, runes, eyes). One shared stone material with faction rune colours.
+- **Consequences:** Unifies AI-generated models (helps R1). Needs a custom shader (`09-ANIMATION-SPEC.md` §4).
+
+### ADR-012 — Desktop shell: Electron (proposed)
+- **Date:** 2026-11-18 · **Status:** Accepted (owner approved Phase 0 as written, 2026-11-18)
+- **Context:** Desktop-first target with a WebGL renderer.
+- **Decision:** Electron, for bundled Chromium and consistent WebGL2/WebGPU across Windows, macOS and Linux. Tauri was rejected because system WebViews (WebKit on macOS/Linux) have weaker WebGL.
+- **Consequences:** ~100+ MB installers; code signing/notarisation in Phase 5.
+
+### ADR-013 — Engine: stay on Three.js / R3F, re-evaluate after Phase 2 (proposed)
+- **Date:** 2026-11-18 · **Status:** Accepted (owner approved Phase 0 as written, 2026-11-18)
+- **Context:** The brief asks whether Godot or Unity would give a significantly better result.
+- **Decision:** Keep Three.js/R3F + TypeScript (existing tested code, shared TS with a future server, browser builds). Checkpoint at the end of Phase 2 with real characters; Godot 4 is the fallback. Trade-offs in `02-ARCHITECTURE.md` §2.1.

@@ -1,21 +1,15 @@
 # 06 — Progress & Session Log
 
 ## Current state
-- **Phase:** 1 — Core Chess + Local 2-Player (🟨 features done; waiting on owner play-test + housekeeping). Phase 0 ✅.
-- **Owner decisions:** name "Living Chess" · 3D · gore-free 13+ · AI-generated models · Kingdom first · completely free (ADR-001/003/008/009).
-- **Code:** git initialised, **nothing committed yet**. 33 tests pass (chess-core 24, animation 9); typecheck and production build clean.
-  - `packages/chess-core`: rules + event stream, non-move endings (`resign`, `agreeDraw`, `flag`), history helpers (`moves`, `fenAt`, `lastMove`, `checkSquare`, `lostPieces`, `materialBalance`, `fromPgn`), `REASON_TEXT`.
-  - `packages/animation`: finisher timelines (Hoof Strike + generic strike).
-  - `apps/web`:
-    - `lib/gameStore.ts` (zustand) holds the game, pieces, selection, promotion/draw dialogs, clocks (`tick`), review cursor (`viewPly`), flip/auto-rotate, 3D/2D view and time controls. Dev builds expose it as `window.__livingChess` for debugging and browser tests.
-    - `components/GameApp.tsx` is the layout (header, board, side panel). `BoardScene.tsx` is the 3D board (drag, camera fit, camera turn). `Board2D.tsx`, `GamePanel.tsx` (players, clocks, move list, actions) and `GameDialogs.tsx` (promotion, draw, game over, new game).
-  - `apps/server`: Socket.IO stub.
-- **Verified in browser (scripted through the 2D board and the store):** castling both sides, en passant, promotion picker (under-promotion to knight), checkmate (+ check glow), undo after mate, move review blocking input, draw offer/accept, resign, stalemate, timeout, time-control picker, PGN result tag. In 3D: drag e2→e4, auto-turn camera with flipped labels, and the Hoof Strike via the store with clocks paused during it.
+- **Product:** CHESS REALMS (renamed from Living Chess; ADR-010). New brief received 2026-11-18.
+- **Phase:** 0 — Architecture & Planning ✅ (owner approved as written, 2026-11-18). **Next: Phase 1** per `12-PHASE1-PLAN.md`. Phase 0 documents written: `02` architecture/tech/repo structure, `03` GDD, `04` art and audio, `08` characters, `09` animation, `10` asset inventory, `11` risks, `12` Phase 1 plan; ADR-010..013; OQ-11..16.
+- **Code:** commit `8f4a275` (built under the earlier plan): chess-core (24 tests), animation timelines (9 tests), R3F board with **primitive placeholder pieces**, game store, clocks, history/review, undo, draw/resign, promotion picker, 2D board, Hoof Strike prototype. Package scope is still `@living-chess/*`.
+- **Mapping to the brief:** rules, selection, highlighting, history, undo/restart are done. Factions, stone battlefield, placeholder characters, menus, save/continue, desktop shell and all character art/animation are not.
 
 ## Next steps
-1. Owner: play a full game in a visible browser (both 3D and 2D) and report anything that feels off; read the FPS counter
-2. First commit + GitHub remote + CI (needs the owner's go-ahead)
-3. Close Phase 1, then Phase 2: living pieces and full Kingdom finisher set (needs the AI knight model to start the art pipeline)
+1. Phase 1, step 1 of `12-PHASE1-PLAN.md`: rename `@living-chess/*` → `@chess-realms/*` and restructure into `src/game/*` systems (behaviour unchanged)
+2. Continue Phase 1 steps 2–10 in order
+3. Owner, in parallel: generate the Knight rider + horse (both factions) with the prompts in `08-CHARACTER-SPEC.md` §4; decide OQ-15 before the Phase 2 Knight gate
 
 ## Known issues
 - FPS not yet measured (the in-app browser pane was hidden during testing).
@@ -26,6 +20,12 @@
 ---
 
 ## Session log (newest first)
+
+### 2026-11-18 — Session 1g: CHESS REALMS Phase 0
+- Owner supplied the CHESS REALMS master brief (desktop-first, living stone statues, two factions, audience Everyone).
+- Inspected the repo and docs; wrote the Phase 0 set (see Current state). No code changes.
+- Owner approved Phase 0 as written; ADR-012/013 accepted; OQ-11..14 resolved with the proposed defaults.
+- Recommendations made: stay on Three.js/R3F with a checkpoint after Phase 2 (ADR-013); Electron shell (ADR-012); Knight as the first art/animation quality gate.
 
 ### 2026-11-18 — Session 1f: Phase 1 features
 - chess-core: endings, history helpers, 11 new tests (incl. perft positions 3–5).

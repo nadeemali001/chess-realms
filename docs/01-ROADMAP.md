@@ -1,90 +1,69 @@
-# 01 — Roadmap (Phases)
+# 01 — Roadmap (CHESS REALMS)
 
-Each phase ends with something playable. Phases are sequential and each one de-risks the next.
-Status legend: ⬜ not started · 🟨 in progress · ✅ done
+Status: ⬜ not started · 🟨 in progress · 🔍 awaiting owner review · ✅ done.
+Phases follow the CHESS REALMS brief (2026-11-18). Work done earlier under "Living Chess" (commit `8f4a275`) is mapped into these phases below; it isn't counted as complete unless it meets the new bar.
 
 ---
 
-## Phase 0 — Foundations & Visual Prototype ✅  (~1–2 weeks)
-**Goal:** Lock the decisions and prove the "living piece" feel is achievable in a browser.
-- [x] Answer open questions: name = Living Chess, 3D, gore-free 13+, AI-generated models, Kingdom first, free
-- [x] Monorepo scaffold: `apps/web`, `apps/server`, `packages/chess-core` (`packages/ui`, `animation`, `themes` added when needed)
-- [ ] CI: lint, typecheck, unit tests
-- [x] **Spike (placeholder art):** knight gallops the L-path and plays the Hoof Strike finisher (cinematic camera, slow-mo, shards, skip, Full/Short/Off). Remaining: measure fps with the browser visible, then repeat with the rigged AI model
-- [ ] Art direction board for the first theme
+## Phase 0 — Architecture & Planning ✅
+- [x] Inspect repository, docs and implementation (`02-ARCHITECTURE.md` §1)
+- [x] System architecture and game systems (`02-ARCHITECTURE.md` §3)
+- [x] Technology selection and engine trade-offs (`02-ARCHITECTURE.md` §2; ADR-012, ADR-013 proposed)
+- [x] Game design document (`03-GAME-DESIGN.md`)
+- [x] Character design spec (`08-CHARACTER-SPEC.md`)
+- [x] Animation spec (`09-ANIMATION-SPEC.md`)
+- [x] Asset inventory and replacement pipeline (`10-ASSET-INVENTORY.md`)
+- [x] Repository structure (`02-ARCHITECTURE.md` §4)
+- [x] Risk assessment (`11-RISKS.md`)
+- [x] Phase 1 implementation plan (`12-PHASE1-PLAN.md`)
+- [x] **Owner review:** approved as written on 2026-11-18 (OQ-11..14 resolved; OQ-15/16 deferred to Phases 2/5)
 
-**Exit criteria:** The spike runs at ≥ 50 fps in Chrome and Safari, and the owner signs off on the look.
-**Closed 2026-11-18:** owner approved the look. Carried into Phase 1: fps measurement, CI, first commit. Carried until the model exists: rigged AI knight.
+**Exit:** owner approves the architecture, engine choice and Phase 1 plan.
 
-## Phase 1 — Core Chess + Local 2-Player 🟨  (~2–3 weeks)
-**Goal:** A correct, polished chess game in 3D (with a 2D fallback board).
-- [x] `chess-core` wrapping chess.js: legal moves, check/mate/stalemate, castling, en passant, promotion, 50-move rule, threefold repetition, insufficient material, plus resignation, agreed draw and timeout (with the timeout-vs-insufficient-material draw)
-- [x] 3D board + camera (orbit, fits narrow screens, optional auto-turn to the side to move, flip), 2D fallback/accessibility board (auto-selected without WebGL)
-- [x] Click and drag input (drag is 3D only; 2D is click), legal-move dots, last-move tint, red glow on a king in check, promotion picker
-- [x] Move list (SAN) with click-to-review and ⏮ ◀ ▶ ⏭, captured pieces with material lead, undo (local), Copy PGN / Copy FEN
-- [x] Clocks (local) with time-control picker; increments; pause during finishers; flag → game over
-- [x] Resign, draw offer (accept/decline on the same screen), game-over dialog (Rematch / New game / Copy PGN)
-- [ ] Housekeeping carried from Phase 0: first commit, GitHub remote + CI, fps measured with a visible browser
-- [ ] Owner play-test of a full game in a visible browser
+## Phase 1 — Playable Chess Prototype 🟨 (partly built before the brief)
+Already working (from the earlier work, verified in the browser): full rules via chess.js (check, mate, stalemate, castling, en passant, promotion picker, all draw conditions), click and drag selection, legal-move highlighting, last-move and check markers, move history with review, undo, restart, clocks, resign/draw, 2D fallback board, orbit camera with fit and auto-turn. 33 unit tests.
 
-**Exit criteria:** 100% pass on a perft and rules test suite, and a full local game is playable end to end.
+Remaining (detailed in `12-PHASE1-PLAN.md`):
+- [ ] Restructure into the game systems and rename to `@chess-realms/*`
+- [ ] Two factions: Dominion / Covenant materials, rune colours, territories
+- [ ] Stone battlefield board (tiles, two territories, rune rim, engraved coordinates)
+- [ ] Placeholder **characters** (not tokens), labelled as placeholders, with correct proportions, facing and sockets
+- [ ] Camera controller: presets, smooth zoom and transitions, limits
+- [ ] UI: main menu, faction select, setup, pause menu, basic settings, check/checkmate notifications, HUD layout
+- [ ] Save / Continue (autosave)
+- [ ] Per-piece movement tests and a scripted full-game UI test (Playwright)
+- [ ] Electron shell smoke test (packaged build launches and renders)
 
-## Phase 2 — Living Pieces & Finishers (Theme #1) ⬜  (~4–6 weeks; the biggest art phase)
-**Goal:** The signature feature, built for one complete theme.
-- [ ] Animation state machine per piece: idle → move → attack → victory / hit → death
-- [ ] Signature movement for all 6 piece types (see `03-GAME-DESIGN.md`)
-- [ ] Finisher system: attacker × victim matrix with a fallback per attacker (6 attackers × generic + special pairs)
-- [ ] Cinematic camera for finishers, slow-mo, screen shake, particles, SFX
-- [ ] Reactions: threatened tremble, king-in-check panic, promotion transformation
-- [ ] Settings: finisher mode = Full / Short / Off; skip by click or key
-- [ ] Animation queue that never blocks game state
+**Exit:** a full hot-seat game with both factions, played from the main menu in the packaged desktop build, all rules tests green.
 
-**Exit criteria:** All 36 attacker × victim combos play an animation; skip works; frame budget holds.
+## Phase 2 — Living Characters ⬜
+- [ ] Quality gate first: **Knight** (rider + horse) generated, cleaned, rigged, animated: dormant, awaken, idle, gallop, jump, return to stone
+- [ ] Owner review of the Knight gate (risks R1/R2), then the other 5 types × 2 factions
+- [ ] Animation Controller state machine with AnimationMixer, path following, facing, cross-fades
+- [ ] Stone/awake material system (awaken, cracks, eyes, runes)
+- [ ] Walk/run gaits per type; castling and promotion sequences
+- [ ] **Engine re-evaluation** checkpoint (ADR-013)
 
-## Phase 3 — Single Player vs AI ⬜  (~2 weeks)
-- [ ] Stockfish WASM in a Web Worker
-- [ ] 8 difficulty levels (Elo-limited + depth/time + deliberate mistakes at low levels)
-- [ ] AI personas with flavor text and play style (aggressive, defensive, trickster)
-- [ ] Hints and post-game "best move" review (feeds Learn later)
+## Phase 3 — Combat ⬜
+- [ ] Combat Manager: battle table per attacker × defender (generic + signature)
+- [ ] Attack, defend, death (crumble), victory clips for every type
+- [ ] Stone-fragment and rune VFX; checkmate cinematic
+- [ ] Full / Short / Off; skip; timing config
 
-**Exit criteria:** Level 1 is beatable by a beginner; level 8 beats a 2000-rated player.
+## Phase 4 — Cinematic Experience ⬜
+- [ ] Environment (amphitheatre, sky, fog, braziers), lighting pass, post-processing presets
+- [ ] Audio Manager, music states, SFX, ambience
+- [ ] Camera sequences (main-menu flyover, battles, checkmate)
+- [ ] UI polish (carved-stone theme, fonts, crests), accessibility (colour-blind mode, 2D board)
 
-## Phase 4 — Accounts, Profiles & Reputation ⬜  (~2–3 weeks)
-- [ ] Auth (email magic link + Google), guest play with upgrade path
-- [ ] Profile: avatar, chosen theme, stats, game history, replays
-- [ ] Rating: Glicko-2 per time control (bullet / blitz / rapid)
-- [ ] Honor score, XP/levels, titles, badges (see `03-GAME-DESIGN.md`)
-- [ ] Unlockables: themes and finishers earned through play
+## Phase 5 — Final Game ⬜
+- [ ] Vs AI (Stockfish WASM, 8 levels); can move earlier (OQ-14)
+- [ ] Performance optimisation and graphics presets
+- [ ] Full settings; credits generated from `assets/LICENSES.md`
+- [ ] Test pass (rules, UI, packaged builds on Windows/macOS/Linux)
+- [ ] Packaging: installers, signing/notarisation, release
 
-## Phase 5 — Online Multiplayer ⬜  (~4 weeks)
-- [ ] Authoritative game server (Socket.IO); server validates every move
-- [ ] Matchmaking queue by rating band and time control, widening over time
-- [ ] Play-a-friend via invite link, rematch
-- [ ] Server clocks with latency compensation; disconnect/reconnect grace period
-- [ ] Finishers play client-side and **do not consume clock time**
-- [ ] Chat (preset emotes + optional text with filter), report/block
-- [ ] Basic anti-cheat: engine-correlation flagging, abandonment penalties
-- [ ] Spectate live games
-
-**Exit criteria:** 500 concurrent simulated games with p95 move latency < 150 ms.
-
-## Phase 6 — Learn Academy ⬜  (~4 weeks, content-heavy)
-- [ ] Interactive lessons: board, pieces, rules, checkmate patterns
-- [ ] Puzzles (tactics: fork, pin, skewer, discovered attack…) with rating
-- [ ] Openings explorer with explanations (principles first, lines second)
-- [ ] Strategy: pawn structure, piece activity, endgames
-- [ ] "Algorithms" corner: how chess engines think (minimax, alpha-beta, evaluation), visualised live
-- [ ] AI Coach: post-game review in plain language (engine eval + LLM explanation)
-- [ ] Progress tracking and badges tied to the reputation system
-
-## Phase 7 — More Themes, Polish & Audio ⬜  (ongoing)
-- [ ] Themes #2–#4, each with a full finisher set
-- [ ] Music per theme, adaptive intensity (tension rises in check / time pressure)
-- [ ] Board environments (arena, castle, dojo…)
-- [ ] Performance tiers (low / med / high), mobile-browser tuning, PWA install
-
-## Phase 8 — Launch & Community ⬜
-- [ ] Leaderboards (global, weekly, friends)
-- [ ] Tournaments (arena / Swiss)
-- [ ] Shareable finisher clips (auto-record a GIF/MP4 of the winning blow)
-- [ ] Analytics, error tracking, moderation tools, legal (ToS, privacy, COPPA)
+## Post-1.0 (from the original vision; owner to confirm, OQ-11)
+- Phase 6 — Online play (matchmaking, server-authoritative chess-core, ratings, Honor)
+- Phase 7 — Learn academy (lessons narrated by the characters, puzzles, openings, how engines think)
+- Phase 8 — More realms and factions, shareable battle clips
