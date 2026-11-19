@@ -18,4 +18,12 @@ describe('fitToHeight (GLB normalisation)', () => {
     const box = { min: new Vector3(0, 0, 0), max: new Vector3(1, 2, 1) };
     expect(fitToHeight(box, 1.5, 1.1).scale).toBeCloseTo(0.825);
   });
+
+  it('shrinks long bodies to fit the square', () => {
+    // A camel 0.96 tall and 0.8 long: height alone would make it 1.17 m long.
+    const box = { min: new Vector3(-0.19, -0.48, -0.4), max: new Vector3(0.19, 0.48, 0.4) };
+    const { scale } = fitToHeight(box, 1.4);
+    expect(scale).toBeCloseTo(0.9 / 0.8);
+    expect(0.8 * scale).toBeCloseTo(0.9);
+  });
 });

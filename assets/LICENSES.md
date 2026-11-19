@@ -12,5 +12,9 @@ Source for the in-game credits (Phase 5). One entry per item: what, where it's u
 |---|---|---|---|---|---|
 | Queen (`queen.glb`) | Both queens | **TBD (owner)** | 2026-11-19 | **TBD** | **TBD** |
 | Pawn (`pawn.glb`) | All pawns | **TBD (owner)** | 2026-11-19 | **TBD** | **TBD** |
+| King (`king.glb`) | Both kings | **TBD (owner)** | 2026-11-19 | **TBD** | **TBD** |
+| Bishop / camel (`bishop.glb`) | All bishops | **TBD (owner)** | 2026-11-19 | **TBD** | **TBD** |
+| Rook (`rook.glb`) | All rooks | **TBD (owner)** | 2026-11-19 | **TBD** | **TBD** |
+| Knight (`knight.glb`) | All knights | **TBD (owner)** | 2026-11-19 | **TBD** | **TBD** |
 
 AI-generated models need the tool, plan, date, prompt and seed recorded here (see `docs/10-ASSET-INVENTORY.md` §7).

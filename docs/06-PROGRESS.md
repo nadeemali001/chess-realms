@@ -27,6 +27,11 @@
 
 ## Session log (newest first)
 
+### 2026-11-19 — Session 3i: full AI-generated set
+- Owner supplied king, rook, knight and camel (bishop) GLBs (~15k tris each). Optimised to budget; every piece type now uses an AI-generated static mesh for both factions.
+- Owner: Covenant darker, no ring. Ring and plinth removed; Covenant re-tinted (`#565061` at 0.92). `fitToHeight` caps the footprint at 0.9 m so animal bodies stay on their square (+1 test).
+- Next: rigging/animation (Knight first, for the gate). Pieces still move as rigid statues.
+
 ### 2026-11-19 — Session 3h: shared models, faction recolour, pawn
 - Owner: both queens should use the model, told apart by colour or a ring. ADR-023: per-faction `modelTint` recolour in the shader (Dominion pale limestone) + faction plinth with a gold/violet rune ring under every GLB piece.
 - Owner supplied a pawn GLB (15.8k tris, 5 MB) → `pawn.glb` 6.8k tris, 1.1 MB; used by both factions. `covenant-queen.glb` renamed `queen.glb`.
