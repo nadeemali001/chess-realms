@@ -43,11 +43,14 @@ export interface GameStore {
   flipped: boolean;
   webgl: boolean;
   note: string | null;
+  /** Last refused click (illegal target / enemy piece): presentation shows a soft "denied" cue (03 §4). */
+  denied: { square: Square; seq: number } | null;
 
   /** `bottom` defaults to the colour of the player's home faction (Select Faction). */
   newGame: (tc?: TimeControl, fen?: string, note?: string, bottom?: Color) => void;
   clickSquare: (sq: Square) => void;
   select: (sq: Square) => void;
+  deny: (sq: Square) => void;
   attempt: (from: Square, to: Square) => boolean;
   promote: (piece: PromotionPiece | null) => void;
   undo: () => void;
@@ -143,6 +146,7 @@ export const useGame = create<GameStore>((set, get) => {
     flipped: false,
     webgl: true,
     note: null,
+    denied: null,
 
     newGame: (tc, fen, note, bottom) => {
       useFinisher.getState().finish();
@@ -164,9 +168,15 @@ export const useGame = create<GameStore>((set, get) => {
         get().attempt(s.selected, sq);
         return;
       }
-      const own = s.pieces.some((p) => !p.dying && p.square === sq && p.color === s.game.turn);
-      set({ selected: own ? sq : null });
+      const occupant = s.pieces.find((p) => !p.dying && p.square === sq);
+      const own = occupant?.color === s.game.turn;
+      if (own) { set({ selected: sq }); return; }
+      // An illegal target keeps the selection; clicking an enemy piece with nothing selected is refused too.
+      if ((s.selected && s.selected !== sq) || occupant) { get().deny(sq); return; }
+      set({ selected: null });
     },
+
+    deny: (sq) => set((s) => ({ denied: { square: sq, seq: (s.denied?.seq ?? 0) + 1 } })),
 
     select: (sq) => {
       if (!canAct()) return;

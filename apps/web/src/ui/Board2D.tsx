@@ -3,11 +3,12 @@
 /** Flat fallback board (low-end devices, no WebGL, accessibility). Same store as the 3D board; no finishers. */
 import { useMemo } from 'react';
 import type { Square } from '@chess-realms/chess-core';
-import { useBlackAtBottom, useGame } from '@/game/state/gameStore';
+import { sideName, useBlackAtBottom, useGame } from '@/game/state/gameStore';
 import { piecesFromFen } from '@/game/state/pieces';
 import { GLYPH } from './GamePanel';
 
 const FILES = 'abcdefgh';
+const NAME = { k: 'king', q: 'queen', r: 'rook', b: 'bishop', n: 'knight', p: 'pawn' } as const;
 
 export function Board2D() {
   const s = useGame();
@@ -27,11 +28,11 @@ export function Board2D() {
           const sq = `${f}${r}` as Square;
           const p = shown.find((x) => x.square === sq && !x.dying);
           const light = (FILES.indexOf(f) + r) % 2 === 1;
-          const cls = ['sq', light ? 'l' : 'd', sq === s.selected && 'sel', last && (last.from === sq || last.to === sq) && 'last', sq === check && 'check', targets.includes(sq) && (p ? 'cap' : 'tgt')]
+          const cls = ['sq', light ? 'l' : 'd', sq === s.selected && 'sel', last && (last.from === sq || last.to === sq) && 'last', sq === check && 'check', targets.includes(sq) && (p ? 'cap' : 'tgt'), s.denied?.square === sq && `deny${s.denied.seq % 2}`]
             .filter(Boolean).join(' ');
           return (
             <button key={sq} type="button" className={cls} onClick={() => s.clickSquare(sq)}
-              aria-label={`${sq}${p ? `, ${p.color === 'w' ? 'white' : 'black'} ${p.type}` : ''}`}>
+              aria-label={`${sq}${p ? `, ${sideName(p.color)} ${NAME[p.type]}` : ''}`}>
               {fi === 0 && <span className="rank">{r}</span>}
               {ri === 7 && <span className="file">{f}</span>}
               {p && <span className={`glyph ${p.color}`}>{GLYPH[p.type]}&#xFE0E;</span>}

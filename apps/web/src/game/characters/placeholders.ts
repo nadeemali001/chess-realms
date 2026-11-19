@@ -219,39 +219,42 @@ function rook(k: Kit, st: Style) {
 
 function knight(k: Kit, st: Style) {
   plinth(k, 0.36);
-  // Warhorse proxy (faces +Z): body, legs, neck, head, tail, barding.
-  k.add('stone', cap(0.13, 0.32), [0, 0.6, -0.02], [Math.PI / 2, 0, 0]);
-  for (const [x, z] of [[0.08, 0.17], [-0.08, 0.17], [0.08, -0.2], [-0.08, -0.2]] as const) {
-    k.add('stone', cyl(0.03, 0.035, 0.52), [x, 0.29, z]);
-    k.add('deep', cyl(0.04, 0.045, 0.05), [x, 0.03, z]);
+  // Warhorse proxy (faces +Z). Readability first (04 §1): a big, raised neck and head with a trim-coloured
+  // mane, so the horse reads from behind the rider as well as from the front.
+  k.add('stone', cap(0.14, 0.34), [0, 0.6, -0.05], [Math.PI / 2, 0, 0]);
+  for (const [x, z] of [[0.085, 0.15], [-0.085, 0.15], [0.085, -0.24], [-0.085, -0.24]] as const) {
+    k.add('stone', cyl(0.032, 0.038, 0.52), [x, 0.29, z]);
+    k.add('deep', cyl(0.042, 0.047, 0.05), [x, 0.03, z]);
   }
-  k.add('stone', cyl(0.06, 0.09, 0.36), [0, 0.82, 0.24], [0.55, 0, 0]);
-  k.add('stone', box(0.1, 0.12, 0.26), [0, 0.96, 0.35], [0.55, 0, 0]);
-  k.add('stone', cone(0.025, 0.07, 4), [0.035, 1.06, 0.27]);
-  k.add('stone', cone(0.025, 0.07, 4), [-0.035, 1.06, 0.27]);
-  k.add('glow', box(0.012, 0.012, 0.02), [0.05, 1.0, 0.36]);
-  k.add('glow', box(0.012, 0.012, 0.02), [-0.05, 1.0, 0.36]);
-  k.add('stone', cyl(0.025, 0.04, 0.3), [0, 0.55, -0.34], [0.6, 0, 0]);
-  k.add('trim', box(0.3, 0.14, 0.46), [0, 0.66, -0.02]);
-  // Rider seated on the saddle.
-  k.add('stone', cap(0.05, 0.22), [0.15, 0.62, 0.02], [0.4, 0, 0]);
-  k.add('stone', cap(0.05, 0.22), [-0.15, 0.62, 0.02], [0.4, 0, 0]);
-  k.add('stone', cyl(0.13, 0.11, 0.32, st.seg), [0, 0.92, -0.04]);
-  emblem(k, st, [0, 0.96, 0.09], 0.035);
-  k.add('stone', cyl(0.05, 0.05, 0.06), [0, 1.11, -0.04]);
+  // Proud, upright neck: the head and ears stand above the rider's helm, the knight's signature silhouette.
+  k.add('stone', cyl(0.06, 0.1, 0.62), [0, 0.95, 0.15], [0.25, 0, 0]);
+  k.add('trim', box(0.035, 0.58, 0.07), [0, 1.0, 0.09], [0.25, 0, 0]); // mane
+  k.add('stone', box(0.11, 0.14, 0.3), [0, 1.3, 0.27], [1.0, 0, 0]);
+  k.add('stone', cone(0.03, 0.1, 4), [0.045, 1.43, 0.19]);
+  k.add('stone', cone(0.03, 0.1, 4), [-0.045, 1.43, 0.19]);
+  k.add('glow', box(0.012, 0.014, 0.02), [0.058, 1.34, 0.28]);
+  k.add('glow', box(0.012, 0.014, 0.02), [-0.058, 1.34, 0.28]);
+  k.add('trim', cyl(0.03, 0.05, 0.36), [0, 0.52, -0.4], [0.5, 0, 0]); // tail
+  k.add('trim', box(0.32, 0.12, 0.42), [0, 0.68, -0.08]); // saddle cloth / barding
+  // Rider, seated further back and slimmer, so the neck and head stay visible.
+  k.add('stone', cap(0.045, 0.2), [0.15, 0.6, -0.1], [0.4, 0, 0]);
+  k.add('stone', cap(0.045, 0.2), [-0.15, 0.6, -0.1], [0.4, 0, 0]);
+  k.add('stone', cyl(0.11, 0.095, 0.26, st.seg), [0, 0.86, -0.17]);
+  emblem(k, st, [0, 0.89, -0.06], 0.03);
+  k.add('stone', cyl(0.042, 0.042, 0.05), [0, 1.01, -0.17]);
   if (st.angular) {
-    k.add('stone', box(0.15, 0.18, 0.17), [0, 1.22, -0.04]);
-    k.add('trim', box(0.16, 0.018, 0.02), [0, 1.23, 0.05]);
+    k.add('stone', box(0.13, 0.15, 0.15), [0, 1.1, -0.17]);
+    k.add('trim', box(0.14, 0.016, 0.02), [0, 1.11, -0.09]);
   } else {
-    k.add('stone', sph(0.09), [0, 1.22, -0.04]);
-    k.add('trim', sph(0.097, 16, 8), [0, 1.24, -0.045], [0, 0, 0], [1, 0.75, 1]);
+    k.add('stone', sph(0.078), [0, 1.1, -0.17]);
+    k.add('trim', sph(0.085, 16, 8), [0, 1.12, -0.175], [0, 0, 0], [1, 0.75, 1]);
   }
-  k.add('trim', box(0.025, 0.2, 0.1), [0, 1.38, -0.06]); // crest to 1.5 m
-  // Lance (angled up and forward) and small shield.
-  k.add('stone', cyl(0.018, 0.012, 1.05), [-0.17, 1.05, 0.12], [0.35, 0, 0]);
-  k.add('trim', cone(0.03, 0.12, 6), [-0.17, 1.58, 0.31], [0.35, 0, 0]);
-  shield(k, st, 'round', [0.18, 0.92, 0.0], 0.75);
-  k.sockets = { root: [0, 0, 0], hand_r: [-0.17, 0.9, 0.08], hand_l: [0.18, 0.92, 0], head: [0, 1.3, -0.04], eyes: [0, 1.0, 0.36] };
+  k.add('trim', box(0.022, 0.12, 0.08), [0, 1.22, -0.19]); // small crest
+  // Lance held upright beside the horse's neck, and a small shield.
+  k.add('stone', cyl(0.015, 0.01, 0.95), [-0.16, 0.95, -0.08], [0.2, 0, 0]);
+  k.add('trim', cone(0.026, 0.11, 6), [-0.16, 1.46, 0.03], [0.2, 0, 0]);
+  shield(k, st, 'round', [0.16, 0.84, -0.14], 0.68);
+  k.sockets = { root: [0, 0, 0], hand_r: [-0.16, 0.82, -0.1], hand_l: [0.16, 0.84, -0.14], head: [0, 1.2, -0.17], eyes: [0, 1.34, 0.28] };
 }
 
 /** Pawn variants (08 §2): A veteran, dented helm · B young soldier, round shield · C sergeant with crest. */

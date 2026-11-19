@@ -10,7 +10,7 @@ import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   CanvasTexture, Color, DoubleSide, Object3D, SRGBColorSpace, type InstancedMesh, type Mesh,
-  type MeshBasicMaterial,
+  type Group, type MeshBasicMaterial,
 } from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import type { Square } from '@chess-realms/chess-core';
@@ -34,6 +34,8 @@ export interface BoardHighlights {
   captures: Square[];
   lastMove: { from: Square; to: Square } | null;
   checkSq: Square | null;
+  /** Refused click: flashes a soft "denied" cross on that square (03 §4). */
+  denied?: { square: Square; seq: number } | null;
 }
 
 export interface BoardProps extends BoardHighlights {
@@ -285,9 +287,11 @@ function Decals(props: BoardProps & { hover: Square | null; pal: Pal; colorBlind
       {lastMove && [lastMove.from, lastMove.to].map((sq, i) => (
         <mesh key={`lm${sq}`} position={at(sq, DECAL_Y - 0.002)} rotation-x={-Math.PI / 2}>
           <planeGeometry args={[0.9, 0.9]} />
-          <meshBasicMaterial color={pal.last} transparent opacity={i === 0 ? 0.16 : 0.28} depthWrite={false} toneMapped={false} />
+          <meshBasicMaterial color={pal.last} transparent opacity={i === 0 ? 0.1 : 0.2} depthWrite={false} toneMapped={false} />
         </mesh>
       ))}
+      {lastMove && <RuneTrail from={lastMove.from} to={lastMove.to} color={pal.last} />}
+      {props.denied && <DeniedFlash key={props.denied.seq} square={props.denied.square} />}
       {hover && hover !== selected && (
         <mesh position={at(hover)} rotation-x={-Math.PI / 2}>
           <ringGeometry args={[0.38, 0.42, 40]} />
@@ -348,6 +352,78 @@ function CheckPulse({ position, color, diamond }: { position: [number, number, n
       {diamond ? <ringGeometry args={[0.3, 0.46, 4]} /> : <circleGeometry args={[0.46, 40]} />}
       <meshBasicMaterial color={color} transparent opacity={0.7} depthWrite={false} toneMapped={false} />
     </mesh>
+  );
+}
+
+/** Path segments (x/z) the last move travelled: knights go along their L, everything else straight. */
+export function trailSegments(from: Square, to: Square): [[number, number], [number, number]][] {
+  const a = toXZ(from), b = toXZ(to);
+  const dx = b[0] - a[0], dz = b[1] - a[1];
+  const knight = (Math.abs(dx) === 1 && Math.abs(dz) === 2) || (Math.abs(dx) === 2 && Math.abs(dz) === 1);
+  if (!knight) return [[a, b]];
+  // Long leg first, then the short one.
+  const corner: [number, number] = Math.abs(dx) === 2 ? [b[0], a[1]] : [a[0], b[1]];
+  return [[a, corner], [corner, b]];
+}
+
+/** Faint glowing rune trail along the last move's path, brightening toward the destination. */
+function RuneTrail({ from, to, color }: { from: Square; to: Square; color: string }) {
+  const segs = useMemo(() => trailSegments(from, to), [from, to]);
+  const tex = useMemo(() => {
+    const c = document.createElement('canvas');
+    c.width = 128; c.height = 8;
+    const ctx = c.getContext('2d')!;
+    const g = ctx.createLinearGradient(0, 0, 128, 0);
+    g.addColorStop(0, '#ffffff00'); g.addColorStop(1, '#ffffffff');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 128, 8);
+    const t = new CanvasTexture(c);
+    t.colorSpace = SRGBColorSpace;
+    return t;
+  }, []);
+  const total = segs.reduce((n, [p, q]) => n + Math.hypot(q[0] - p[0], q[1] - p[1]), 0);
+  let done = 0;
+  return (
+    <group>
+      {segs.map(([p, q], i) => {
+        const len = Math.hypot(q[0] - p[0], q[1] - p[1]);
+        done += len;
+        const end = done / total;
+        const angle = Math.atan2(-(q[1] - p[1]), q[0] - p[0]);
+        return (
+          <mesh key={i} position={[(p[0] + q[0]) / 2, DECAL_Y - 0.001, (p[1] + q[1]) / 2]} rotation={[-Math.PI / 2, 0, angle]}>
+            <planeGeometry args={[len, 0.07]} />
+            <meshBasicMaterial color={color} alphaMap={tex} transparent opacity={0.35 + 0.4 * end} depthWrite={false} toneMapped={false}
+/>
+          </mesh>
+        );
+      })}
+    </group>
+  );
+}
+
+/** Soft red cross that shakes and fades over ~0.45 s on a refused square. */
+function DeniedFlash({ square }: { square: Square }) {
+  const ref = useRef<Group>(null);
+  const t0 = useRef(performance.now());
+  const [x, z] = toXZ(square);
+  useFrame(() => {
+    const m = ref.current;
+    if (!m) return;
+    const t = (performance.now() - t0.current) / 450;
+    m.visible = t < 1;
+    m.position.x = x + Math.sin(t * 40) * 0.04 * (1 - t);
+    for (const c of m.children) ((c as Mesh).material as MeshBasicMaterial).opacity = 0.8 * (1 - t);
+  });
+  return (
+    <group ref={ref} position={[x, DECAL_Y + 0.002, z]} rotation-x={-Math.PI / 2}>
+      {[Math.PI / 4, -Math.PI / 4].map((r) => (
+        <mesh key={r} rotation-z={r}>
+          <planeGeometry args={[0.5, 0.07]} />
+          <meshBasicMaterial color="#ff4a3a" transparent opacity={0.8} depthWrite={false} toneMapped={false} />
+        </mesh>
+      ))}
+    </group>
   );
 }
 

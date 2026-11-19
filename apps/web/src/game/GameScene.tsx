@@ -25,6 +25,7 @@ export function GameScene({ attract = false }: { attract?: boolean }) {
   const pieces = useGame((s) => s.pieces);
   const selected = useGame((s) => s.selected);
   const viewPly = useGame((s) => s.viewPly);
+  const denied = useGame((s) => s.denied);
   const rev = useGame((s) => s.rev);
   const game = useGame((s) => s.game);
   const bottomBlack = useBlackAtBottom();
@@ -91,7 +92,7 @@ export function GameScene({ attract = false }: { attract?: boolean }) {
     setDragging(false);
     if (controlsRef.current) controlsRef.current.enabled = true;
     const sq = worldToSquare(e.point.x, e.point.z);
-    if (d.moved && sq && sq !== d.from) useGame.getState().attempt(d.from, sq);
+    if (d.moved && sq && sq !== d.from && !useGame.getState().attempt(d.from, sq)) useGame.getState().deny(sq);
   }
 
   const clickSquare = (sq: Square) => useGame.getState().clickSquare(sq);
@@ -113,7 +114,7 @@ export function GameScene({ attract = false }: { attract?: boolean }) {
         <directionalLight position={[-5, 6, -9]} intensity={1.2} color="#8fa2ff" />
         <pointLight position={[-6, 4, -6]} intensity={18} color={north.palette.rune} />
         <Board south={south} north={north} selected={selected} moves={moves} captures={captures} lastMove={lastMove} checkSq={checkSq}
-          labelsFlipped={fromBlack} colorBlind={colorBlind} onSquare={clickSquare} />
+          labelsFlipped={fromBlack} colorBlind={colorBlind} onSquare={clickSquare} denied={denied} />
         <Characters pieces={shown} selected={selected} dragRef={dragRef} onPointerDown={startDrag} onClick={clickSquare} />
         {dragging && (
           <mesh position={[0, 0.05, 0]} rotation-x={-Math.PI / 2} onPointerMove={dragMove} onPointerUp={endDrag}>

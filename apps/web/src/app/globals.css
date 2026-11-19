@@ -244,3 +244,10 @@ button.primary, .lc-row .primary { background: #3a2f4c; border-color: var(--gold
   .lc-card { width: 180px; }
   .lc-turn { max-width: calc(100% - 200px); top: 56px; }
 }
+
+/* Denied cue on the 2D board (two names so a repeat click restarts the animation). */
+.lc-2d .sq.deny0 { animation: lc-deny0 .45s ease; }
+.lc-2d .sq.deny1 { animation: lc-deny1 .45s ease; }
+@keyframes lc-deny0 { 0%, 100% { box-shadow: inset 0 0 0 0 #ff4a3a00; transform: none; } 20% { box-shadow: inset 0 0 0 4px #ff4a3acc; transform: translateX(-3px); } 50% { transform: translateX(3px); } }
+@keyframes lc-deny1 { 0%, 100% { box-shadow: inset 0 0 0 0 #ff4a3a00; transform: none; } 20% { box-shadow: inset 0 0 0 4px #ff4a3acc; transform: translateX(-3px); } 50% { transform: translateX(3px); } }
+@media (prefers-reduced-motion: reduce) { .lc-2d .sq.deny0, .lc-2d .sq.deny1 { animation: none; outline: 3px solid #ff4a3a; } }

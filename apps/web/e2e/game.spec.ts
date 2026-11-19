@@ -68,7 +68,7 @@ test('the game survives a reload via Continue', async ({ page }) => {
   await expect(cont).toBeEnabled();
   await cont.click();
   await expect(page.getByRole('list', { name: 'Moves' })).toContainText('Nf6');
-  await expect(square(page, 'c4')).toHaveAccessibleName(/white p/);
+  await expect(square(page, 'c4')).toHaveAccessibleName(/Dominion pawn/);
 });
 
 test('every main-menu path opens and closes by keyboard', async ({ page }) => {
@@ -90,4 +90,15 @@ test('pause menu: Esc opens it, Main menu leaves the game', async ({ page }) => 
   await expect(page.getByRole('dialog', { name: 'Paused' })).toBeVisible();
   await page.getByRole('button', { name: 'Main menu' }).click();
   await expect(page.getByRole('button', { name: 'Continue' })).toBeEnabled();
+});
+
+test('an illegal click is refused and keeps the selection', async ({ page }) => {
+  await freshStart(page);
+  await begin(page);
+  await square(page, 'e2').click();
+  await square(page, 'e5').click(); // not a legal pawn move
+  await expect(square(page, 'e5')).toHaveClass(/deny/);
+  await expect(square(page, 'e2')).toHaveClass(/sel/);
+  await square(page, 'e4').click();
+  await expect(page.getByRole('list', { name: 'Moves' })).toContainText('e4');
 });

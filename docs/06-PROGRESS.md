@@ -4,7 +4,7 @@
 - **Product:** CHESS REALMS (ADR-010).
 - **Phase:** 1 — Playable Chess Prototype. **Steps 1–9 done; step 10 (owner play-test + sign-off) is next.**
 - **Code:** see the session 2 log below. Highlights: `@chess-realms/*` scope, `packages/factions`, stone battlefield, labelled placeholder characters with an awaken shader, camera presets, full UI shell (ADR-014), save/continue, Electron desktop build (ADR-017).
-- **Tests:** 107 unit (chess-core 65, factions 12, animation 9, web 21) + 6 Playwright E2E, all green.
+- **Tests:** 108 unit (chess-core 65, factions 12, animation 9, web 22) + 7 Playwright E2E, all green.
 - **Desktop smoke test (2026-11-18, packaged app):** launches from `app://`, renders 3D (WebGL2), a 3D click-move plays e4, the save is written to `~/Library/Application Support/Chess Realms/save.json`, and kill -9 → relaunch → Continue restores the game.
 - **FPS (reference machine: Apple M4, packaged Electron app, 1440×868 window at 2× DPR, High preset, placeholders, idle board): 60.3 fps.** (Chrome measured 30 because of a browser frame cap, not the GPU.)
 
@@ -17,7 +17,6 @@
 - In Chrome, rAF can be capped at 30 fps (Energy Saver / automation); measure FPS in the desktop build.
 - Shells started from VS Code have `ELECTRON_RUN_AS_NODE=1`; launch Electron with `env -u ELECTRON_RUN_AS_NODE …` or it acts as plain Node.
 - After `pnpm install`, `node_modules/electron/dist` may be incomplete (unzip fails under Node 26). Fix: `ditto -x -k ~/Library/Caches/electron/*/electron-v39.2.3-darwin-arm64.zip <electron>/dist` and write `Electron.app/Contents/MacOS/Electron` to `<electron>/path.txt`.
-- Placeholder knights read less clearly from behind (rider dominates the horse proxy).
 - Finisher poses still use the Phase 0 timelines (launch-and-tumble); Phase 3 replaces them with the crumble (ADR-003 amended).
 - Cinematic camera has no occlusion handling yet (Phase 2: fade occluders).
 - Stone textures are procedural (ADR-015); CC0 PBR sets need the Git LFS decision first.
@@ -25,6 +24,13 @@
 ---
 
 ## Session log (newest first)
+
+### 2026-11-19 — Session 3: Phase 1 polish (03 §4 gaps)
+- Denied cue on refused clicks (illegal target or enemy piece): red cross shake on the 3D board, red pulse on the 2D board; the selection is kept. Drag drops onto an illegal square are refused the same way.
+- Last move shown as a rune trail along its real path (knights trace their L) over a fainter square tint.
+- Placeholder knight reworked: upright neck, head and ears above the rider, mane, tail and saddle cloth. Readable from both sides now.
+- 2D board accessible names use faction and piece names ("e2, Dominion pawn").
+- Tests: +1 store test, +1 E2E (denied click).
 
 ### 2026-11-18 — Session 2: Phase 1 steps 1–8 (+ step 9 code)
 - Step 1: renamed to `@chess-realms/*`; moved code into `src/game/*` and `src/ui`; split BoardScene into GameScene, BoardManager, CharacterManager and CameraController.

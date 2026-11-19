@@ -42,6 +42,17 @@ describe('moves', () => {
     expect(g().selected).toBe(null);
   });
 
+  it('refuses an illegal target with a denied cue and keeps the selection', () => {
+    g().clickSquare('e2');
+    g().clickSquare('e5');
+    expect(g().denied?.square).toBe('e5');
+    expect(g().selected).toBe('e2');
+    const seq = g().denied!.seq;
+    g().clickSquare('d8'); // enemy piece
+    expect(g().denied).toEqual({ square: 'd8', seq: seq + 1 });
+    expect(g().game.history).toEqual([]);
+  });
+
   it('removes a captured piece immediately when battles are off', () => {
     for (const [f, t] of [['e2', 'e4'], ['d7', 'd5'], ['e4', 'd5']] as const) g().attempt(f, t);
     expect(g().pieces).toHaveLength(31);
