@@ -28,6 +28,7 @@
 ## Session log (newest first)
 
 ### 2026-11-19 — Session 3k: lighting per owner feedback
+- No awaken glow on the piece being played (ADR-025).
 - Removed the centre rune seam; symmetric neutral lighting; turn light is now a spotlight over the side to move's half (same colour for both), not a glow on the pieces. ADR-024 amended.
 
 ### 2026-11-19 — Session 3j: ancient hall + turn glow (ADR-024)

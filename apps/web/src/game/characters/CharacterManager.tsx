@@ -29,6 +29,8 @@ const GAIT_BOB: Record<PieceType, [number, number]> = { p: [0.45, 0.03], k: [0.5
 const FLOAT = 0.05;
 /** Occlusion fade: chest height the battle camera must see, faded opacity, fade time (s). */
 const FOCUS_Y = 0.8, OCCLUDED_OPACITY = 0.2, FADE_S = 0.2;
+/** Glowing cracks/runes while a piece is awake (09 §4). Off at the owner's request; flip to bring it back. */
+const AWAKEN_GLOW = false;
 
 /** Ids of characters currently faded for occlusion (dev handle `__chessRealmsFaded`, used by E2E). */
 export const fadedPieces = new Set<string>();
@@ -118,7 +120,8 @@ function PieceMesh(props: {
     const rate = target > awaken.current ? 1 / 0.6 : 1 / 0.5;
     const step = sample && !sample.done ? 1 : rate * dt * (selected ? 4 : 1); // performances set awaken exactly
     awaken.current += Math.sign(target - awaken.current) * Math.min(Math.abs(target - awaken.current), step);
-    mats.setAwaken(awaken.current);
+    // Owner request: no glowing energy on the piece being played. Awaken still drives clips and state.
+    mats.setAwaken(AWAKEN_GLOW ? awaken.current : 0);
     live.current.state = sample && !sample.done ? state : awaken.current > 0.3 ? 'idle' : 'dormant';
     live.current.awaken = awaken.current;
 
