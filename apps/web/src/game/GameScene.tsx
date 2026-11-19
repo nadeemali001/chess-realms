@@ -20,6 +20,7 @@ import { useCamera } from '@/game/camera/cameraStore';
 import { CameraPresets } from '@/ui/CameraPresets';
 import { CameraRig, FinisherDirector, ImpactFX } from '@/game/combat/FinisherFX';
 import { FinisherOverlay } from '@/ui/FinisherOverlay';
+import { Hall } from '@/game/environment/Hall';
 
 export function GameScene({ attract = false }: { attract?: boolean }) {
   const pieces = useGame((s) => s.pieces);
@@ -54,6 +55,9 @@ export function GameScene({ attract = false }: { attract?: boolean }) {
     return m ? { from: m.from, to: m.to } : null;
   }, [game, viewPly, rev]);
   const checkSq = viewPly === null ? game.checkSquare() : null;
+  const over = useGame((s) => s.over);
+  /** The army whose move it is glows (owner request); none in the menu, in review or after the game. */
+  const turn = !attract && viewPly === null && !over ? game.turn : null;
 
   // A drag released outside the canvas is cancelled.
   useEffect(() => {
@@ -109,16 +113,17 @@ export function GameScene({ attract = false }: { attract?: boolean }) {
         camera={{ position: [0, 9, 9], fov: 42 }}
       >
         <color attach="background" args={['#0f0d14']} />
-        <fog attach="fog" args={['#0f0d14', 18, 38]} />
+        <fog attach="fog" args={['#0f0d14', 26, 62]} />
         {/* Low warm key from the south (White's) side, cool rim from the north (04 §1). */}
         <hemisphereLight args={['#b9b2c9', '#1a1520', 0.55]} />
         <directionalLight position={[4, 9, 8]} intensity={2.1} color="#ffd9a8" castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004}
           shadow-camera-left={-7} shadow-camera-right={7} shadow-camera-top={7} shadow-camera-bottom={-7} />
         <directionalLight position={[-5, 6, -9]} intensity={1.2} color="#8fa2ff" />
         <pointLight position={[-6, 4, -6]} intensity={18} color={north.palette.rune} />
+        <Hall lights={graphics !== 'low'} />
         <Board south={south} north={north} selected={selected} moves={moves} captures={captures} lastMove={lastMove} checkSq={checkSq}
           labelsFlipped={fromBlack} colorBlind={colorBlind} onSquare={clickSquare} denied={denied} />
-        <Characters pieces={shown} selected={selected} dragRef={dragRef} onPointerDown={startDrag} onClick={clickSquare} checkSq={checkSq} />
+        <Characters pieces={shown} selected={selected} dragRef={dragRef} onPointerDown={startDrag} onClick={clickSquare} checkSq={checkSq} turn={turn} />
         {dragging && (
           <mesh position={[0, 0.05, 0]} rotation-x={-Math.PI / 2} onPointerMove={dragMove} onPointerUp={endDrag}>
             <planeGeometry args={[40, 40]} />

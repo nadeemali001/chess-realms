@@ -51,7 +51,7 @@ Remaining (detailed in `12-PHASE1-PLAN.md`):
 - [ ] Full / Short / Off; skip; timing config
 
 ## Phase 4 — Cinematic Experience ⬜
-- [ ] Environment (amphitheatre, sky, fog, braziers), lighting pass, post-processing presets
+- [ ] Environment, lighting pass, post-processing presets. Ancient hall (floor, walls, pilasters, torches) done early at the owner's request (ADR-024)
 - [ ] Audio Manager, music states, SFX, ambience
 - [ ] Camera sequences (main-menu flyover, battles, checkmate)
 - [ ] UI polish (carved-stone theme, fonts, crests), accessibility (colour-blind mode, 2D board)

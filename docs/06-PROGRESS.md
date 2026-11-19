@@ -27,6 +27,11 @@
 
 ## Session log (newest first)
 
+### 2026-11-19 — Session 3j: ancient hall + turn glow (ADR-024)
+- Owner: the board should stand in a room with ancient walls, and the side to move should be lit.
+- Hall: flagstone floor, ashlar walls with pilasters, flickering wall torches; fog pushed back. Turn glow: rim light in the faction rune colour on the side to move.
+- Verified in the browser (60 fps in the Playwright Chrome). All tests green.
+
 ### 2026-11-19 — Session 3i: full AI-generated set
 - Owner supplied king, rook, knight and camel (bishop) GLBs (~15k tris each). Optimised to budget; every piece type now uses an AI-generated static mesh for both factions.
 - Owner: Covenant darker, no ring. Ring and plinth removed; Covenant re-tinted (`#565061` at 0.92). `fitToHeight` caps the footprint at 0.9 m so animal bodies stay on their square (+1 test).

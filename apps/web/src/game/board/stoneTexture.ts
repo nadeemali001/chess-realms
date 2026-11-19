@@ -4,7 +4,8 @@
  */
 import { CanvasTexture, RepeatWrapping, SRGBColorSpace, NoColorSpace, type Texture } from 'three';
 
-export type StoneKind = 'limestone' | 'basalt';
+/** limestone/basalt: board tiles · flagstone: hall floor slabs · ashlar: hall wall blocks. */
+export type StoneKind = 'limestone' | 'basalt' | 'flagstone' | 'ashlar';
 
 const SIZE = 256;
 
@@ -37,8 +38,24 @@ function fbm(u: number, v: number, base: number, octaves: number, seed: number) 
   return sum / norm;
 }
 
+/** Running-bond blocks (`cols` × `rows` per tile, odd rows offset by half): bevelled edges, dark joints, per-block tone. */
+function blocks(u: number, v: number, cols: number, rows: number, seed: number): number {
+  const r = Math.floor(v * rows);
+  const uu = u * cols + (r % 2) * 0.5;
+  const c = Math.floor(uu);
+  const fx = uu - c, fy = v * rows - r;
+  const edge = Math.min(fx * cols, (1 - fx) * cols, fy * rows, (1 - fy) * rows) / Math.max(cols, rows);
+  if (edge < 0.012) return 0.18; // mortar joint
+  const bevel = Math.min(1, edge / 0.05);
+  const tone = hash(((c % cols) + cols) % cols, r, seed) * 0.16;
+  const chip = fbm(u, v, 24, 2, seed + 5) > 0.72 ? 0.08 : 0;
+  return 0.5 + tone + fbm(u, v, 8, 4, seed + 1) * 0.22 + bevel * 0.12 - chip;
+}
+
 /** Grey-scale height/albedo field in 0..1 for one stone kind. */
 function field(kind: StoneKind, u: number, v: number): number {
+  if (kind === 'flagstone') return blocks(u, v, 2, 2, 51);
+  if (kind === 'ashlar') return blocks(u, v, 2, 4, 63);
   if (kind === 'limestone') {
     const mottle = fbm(u, v, 4, 5, 3);
     const warp = fbm(u, v, 3, 3, 9) * 6;

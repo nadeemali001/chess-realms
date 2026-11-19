@@ -7,7 +7,7 @@
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, type RefObject } from 'react';
 import type { Group, Mesh, MeshBasicMaterial, Vector3 } from 'three';
-import type { PieceType, Square } from '@chess-realms/chess-core';
+import type { Color, PieceType, Square } from '@chess-realms/chess-core';
 import { pawnVariant } from '@chess-realms/factions';
 import { attackerPose, occludes, OCCLUDER_RADIUS, restYaw, sampleMove, victimPose, type MotionState, type Vec3 } from '@chess-realms/animation';
 import { finisherTime, useFinisher } from '@/game/combat/finisherStore';
@@ -29,6 +29,8 @@ const GAIT_BOB: Record<PieceType, [number, number]> = { p: [0.45, 0.03], k: [0.5
 const FLOAT = 0.05;
 /** Occlusion fade: chest height the battle camera must see, faded opacity, fade time (s). */
 const FOCUS_Y = 0.8, OCCLUDED_OPACITY = 0.2, FADE_S = 0.2;
+/** Rim glow strength on the army whose move it is. */
+const TURN_GLOW = 0.55;
 
 /** Ids of characters currently faded for occlusion (dev handle `__chessRealmsFaded`, used by E2E). */
 export const fadedPieces = new Set<string>();
@@ -40,8 +42,10 @@ export function Characters(props: {
   onPointerDown: (p: LivePiece, e: ThreeEvent<PointerEvent>) => void; onClick: (sq: Square) => void;
   /** Square of the king in check (it looks around warily, 08 §2). */
   checkSq?: Square | null;
+  /** Colour whose move it is: its army glows. */
+  turn?: Color | null;
 }) {
-  const { pieces, selected, dragRef, onPointerDown, onClick, checkSq } = props;
+  const { pieces, selected, dragRef, onPointerDown, onClick, checkSq, turn } = props;
   return (
     <>
       {pieces.map((p) => (
@@ -50,6 +54,7 @@ export function Characters(props: {
           piece={p}
           selected={p.square === selected && !p.dying}
           inCheck={p.type === 'k' && p.square === checkSq}
+          myTurn={!p.dying && p.color === turn}
           dragRef={dragRef}
           onPointerDown={(e) => onPointerDown(p, e)}
           onClick={() => onClick(p.square)}
@@ -60,10 +65,10 @@ export function Characters(props: {
 }
 
 function PieceMesh(props: {
-  piece: LivePiece; selected: boolean; dragRef: RefObject<Drag | null>; inCheck?: boolean;
+  piece: LivePiece; selected: boolean; dragRef: RefObject<Drag | null>; inCheck?: boolean; myTurn?: boolean;
   onPointerDown: (e: ThreeEvent<PointerEvent>) => void; onClick: () => void;
 }) {
-  const { piece, selected, dragRef, inCheck, onPointerDown, onClick } = props;
+  const { piece, selected, dragRef, inCheck, myTurn, onPointerDown, onClick } = props;
   const ref = useRef<Group>(null);
   const rest = restYaw(piece.color);
   const faction = useFaction(piece.color);
@@ -119,6 +124,9 @@ function PieceMesh(props: {
     const step = sample && !sample.done ? 1 : rate * dt * (selected ? 4 : 1); // performances set awaken exactly
     awaken.current += Math.sign(target - awaken.current) * Math.min(Math.abs(target - awaken.current), step);
     mats.setAwaken(awaken.current);
+    const hl = mats.uniforms.uHighlight;
+    const hlTarget = myTurn ? TURN_GLOW : 0;
+    hl.value += Math.sign(hlTarget - hl.value) * Math.min(Math.abs(hlTarget - hl.value), dt * 2.5);
     live.current.state = sample && !sample.done ? state : awaken.current > 0.3 ? 'idle' : 'dormant';
     live.current.awaken = awaken.current;
 
