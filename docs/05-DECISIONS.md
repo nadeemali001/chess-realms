@@ -144,3 +144,7 @@ Add new entries at the bottom. Never delete entries; supersede them instead.
 ### ADR-025 — No awaken glow on the piece being played (owner request)
 - **Date:** 2026-11-19 · **Status:** Accepted
 - **Decision:** The glowing cracks and runes (`uAwaken` visual, 09 §4) no longer show when a piece is selected, moving, fighting or in check. `AWAKEN_GLOW = false` in `CharacterManager.tsx`; the internal awaken value still drives animation state and clips. Selection is still shown by the lift and the board decals.
+
+### ADR-026 — Hover picks the piece up instead of a ring (owner request)
+- **Date:** 2026-11-19 · **Status:** Accepted
+- **Decision:** The hover ring on the board is removed. Hovering a piece the player may move (their colour, their turn, not the AI's side, game running, not in review) lifts it 28 cm with a slight lean and sway, easing in and out (smoothstep, ~0.17 s). The cursor becomes a grab hand. The selection ring and the move and capture decals stay.

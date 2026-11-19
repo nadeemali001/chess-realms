@@ -13,6 +13,7 @@ import { attackerPose, occludes, OCCLUDER_RADIUS, restYaw, sampleMove, victimPos
 import { finisherTime, useFinisher } from '@/game/combat/finisherStore';
 import type { LivePiece } from '@/game/state/pieces';
 import { toXZ } from '@/game/board/coords';
+import { useGame } from '@/game/state/gameStore';
 import { useFaction } from '@/game/state/settingsStore';
 import { placeholderModel, SLOTS, type SocketName } from './placeholders';
 import { characterMaterials, setGroupOpacity } from './stoneMaterial';
@@ -29,6 +30,8 @@ const GAIT_BOB: Record<PieceType, [number, number]> = { p: [0.45, 0.03], k: [0.5
 const FLOAT = 0.05;
 /** Occlusion fade: chest height the battle camera must see, faded opacity, fade time (s). */
 const FOCUS_Y = 0.8, OCCLUDED_OPACITY = 0.2, FADE_S = 0.2;
+/** Hover pick-up (owner request): how high a movable piece rises, how far it leans, how fast (per s). */
+const PICK_H = 0.28, PICK_TILT = 0.07, PICK_RATE = 6;
 /** Glowing cracks/runes while a piece is awake (09 §4). Off at the owner's request; flip to bring it back. */
 const AWAKEN_GLOW = false;
 
@@ -80,6 +83,8 @@ function PieceMesh(props: {
   const pillar = useRef<Mesh>(null);
   const live = useRef<LiveState>({ state: 'dormant', awaken: 0 });
   const opacity = useRef(1);
+  const hovered = useRef(false);
+  const pick = useRef(0); // 0 resting … 1 fully picked up
   useEffect(() => () => { fadedPieces.delete(piece.id); }, [piece.id]);
   const source = useMemo(() => devModelOverride(piece.type) ?? faction.pieces[piece.type].model, [faction, piece.type]);
 
@@ -177,8 +182,13 @@ function PieceMesh(props: {
     }
     const lift = selected ? 0.06 + Math.sin(clock.elapsedTime * 4) * 0.02 : 0;
     const float = piece.type === 'b' ? FLOAT * awaken.current : 0;
-    g.position.set(x, y + lift + float, z);
-    g.rotation.set(0, yaw, 0);
+    // Hovering a piece you may move picks it up off its square; it settles back when the pointer leaves.
+    const wantPick = hovered.current && resting && canPick(piece) ? 1 : 0;
+    pick.current += Math.sign(wantPick - pick.current) * Math.min(Math.abs(wantPick - pick.current), dt * PICK_RATE);
+    const p = pick.current * pick.current * (3 - 2 * pick.current); // smoothstep
+    const sway = p * Math.sin(clock.elapsedTime * 2.2) * 0.02;
+    g.position.set(x, y + Math.max(lift, p * PICK_H) + float, z);
+    g.rotation.set(-p * PICK_TILT, yaw + sway, 0);
   });
 
   const renderModel = (m: typeof model) =>
@@ -188,7 +198,14 @@ function PieceMesh(props: {
     });
 
   return (
-    <group ref={ref} name={`character:${piece.id}`} onPointerDown={onPointerDown} onClick={(e) => { e.stopPropagation(); onClick(); }}>
+    <group
+      ref={ref}
+      name={`character:${piece.id}`}
+      onPointerDown={onPointerDown}
+      onClick={(e) => { e.stopPropagation(); onClick(); }}
+      onPointerOver={(e) => { e.stopPropagation(); hovered.current = true; if (canPick(piece)) document.body.style.cursor = 'grab'; }}
+      onPointerOut={() => { hovered.current = false; document.body.style.cursor = ''; }}
+    >
       <group ref={(g) => { modelGroups.current.after = g; }}>
         <ModelOrPlaceholder source={source} height={faction.pieces[piece.type].height} uniforms={mats.uniforms} live={live} placeholder={renderModel(model)} />
       </group>
@@ -202,4 +219,11 @@ function PieceMesh(props: {
       {(Object.keys(model.sockets) as SocketName[]).map((n) => <object3D key={n} name={n} position={model.sockets[n]} />)}
     </group>
   );
+}
+
+/** A piece the player may pick up now: their colour, their turn (not the AI's), live position, game running. */
+function canPick(piece: LivePiece) {
+  const s = useGame.getState();
+  if (piece.dying || s.over || s.viewPly !== null || s.game.turn !== piece.color) return false;
+  return !(s.ai && s.ai.color === piece.color);
 }

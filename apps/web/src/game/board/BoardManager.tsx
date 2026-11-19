@@ -7,7 +7,7 @@
  * highlight decals. Clicks are resolved on an invisible pick plane, so tile meshes stay non-interactive.
  */
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
 import {
   CanvasTexture, Color, DoubleSide, Object3D, SRGBColorSpace, type InstancedMesh, type Mesh,
   type Group, type MeshBasicMaterial,
@@ -55,7 +55,6 @@ const HL = {
 
 export function Board(props: BoardProps) {
   const { south, north, labelsFlipped, colorBlind, onSquare } = props;
-  const [hover, setHover] = useState<Square | null>(null);
   const pal = colorBlind ? HL.cb : HL.normal;
 
   const pick = (e: ThreeEvent<PointerEvent | MouseEvent>) => worldToSquare(e.point.x, e.point.z);
@@ -66,14 +65,12 @@ export function Board(props: BoardProps) {
       <Territory faction={south} ranks={[1, 2, 3, 4]} kind="limestone" />
       <Territory faction={north} ranks={[5, 6, 7, 8]} kind="basalt" />
       <Coordinates flipped={labelsFlipped} />
-      <Decals {...props} hover={hover} pal={pal} colorBlind={colorBlind} />
+      <Decals {...props} pal={pal} colorBlind={colorBlind} />
       {/* Pick plane: one raycast target for the whole grid. */}
       <mesh
         position={[0, 0.02, 0]}
         rotation-x={-Math.PI / 2}
         onClick={(e) => { const sq = pick(e); if (sq) { e.stopPropagation(); onSquare(sq); } }}
-        onPointerMove={(e) => setHover(pick(e))}
-        onPointerOut={() => setHover(null)}
       >
         <planeGeometry args={[8, 8]} />
         <meshBasicMaterial transparent opacity={0} depthWrite={false} />
@@ -237,8 +234,8 @@ function Glyph({ kind, color, z }: { kind: 'sun' | 'moon'; color: string; z: num
 
 type Pal = (typeof HL)[keyof typeof HL];
 
-function Decals(props: BoardProps & { hover: Square | null; pal: Pal; colorBlind: boolean }) {
-  const { selected, moves, captures, lastMove, checkSq, hover, pal, colorBlind } = props;
+function Decals(props: BoardProps & { pal: Pal; colorBlind: boolean }) {
+  const { selected, moves, captures, lastMove, checkSq, pal, colorBlind } = props;
   const at = (sq: Square, y = DECAL_Y): [number, number, number] => { const [x, z] = toXZ(sq); return [x, y, z]; };
   return (
     <group>
@@ -250,12 +247,6 @@ function Decals(props: BoardProps & { hover: Square | null; pal: Pal; colorBlind
       ))}
       {lastMove && <RuneTrail from={lastMove.from} to={lastMove.to} color={pal.last} />}
       {props.denied && <DeniedFlash key={props.denied.seq} square={props.denied.square} />}
-      {hover && hover !== selected && (
-        <mesh position={at(hover)} rotation-x={-Math.PI / 2}>
-          <ringGeometry args={[0.38, 0.42, 40]} />
-          <meshBasicMaterial color={pal.hover} transparent opacity={0.28} depthWrite={false} toneMapped={false} />
-        </mesh>
-      )}
       {selected && (
         <mesh position={at(selected)} rotation-x={-Math.PI / 2}>
           <ringGeometry args={[0.36, 0.45, 48]} />
