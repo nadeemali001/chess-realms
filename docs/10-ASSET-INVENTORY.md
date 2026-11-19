@@ -7,7 +7,7 @@ Nothing is ✅ yet. Since Phase 1 step 4 the game uses **labelled placeholder ch
 | Asset | Count per faction | Source plan | Status |
 |---|---|---|---|
 | King | 1 | AI-gen → Blender cleanup → Mixamo rig | 🧱 code placeholder |
-| Queen | 1 | same | 🧱 code placeholder |
+| Queen | 1 | same | Covenant: 🛠 AI-gen mesh in game, `covenant-queen.glb` (11.6k tris, 1.0 MB, 2048² base colour; no rig, clips, normal map or rune mask yet). Dominion: 🧱 code placeholder |
 | Bishop | 1 model (2 instances) | same | 🧱 code placeholder |
 | Rook guardian | 1 model (2 instances) | same, heavy-proportion humanoid rig | 🧱 code placeholder |
 | Knight rider | 1 model (2 instances) | same | 🧱 code placeholder (merged with horse proxy) |
@@ -50,12 +50,13 @@ Fonts: OFL-licensed serif display + sans (Google Fonts, bundled locally for desk
 
 ## 7. Replacement pipeline (placeholder → final)
 1. **Generate:** AI tool (Meshy/Tripo) with the prompt baseline in `08-CHARACTER-SPEC.md` §4. Record tool, plan, date, prompt and seed in `assets/LICENSES.md`. Confirm the plan's terms allow commercial use and redistribution in a game.
-2. **Clean up in Blender:** fix scale/orientation (+Z forward, feet at origin), retopology to budget, UVs, bake normal/AO to 2K, apply the shared stone material, paint the rune/crack/eye mask, LOD1.
-3. **Rig:** humanoids through Mixamo auto-rig (then verify the skeleton naming matches our rig profile); horse with our quadruped rig template.
-4. **Animate:** retarget shared clips, author the signature clips, name clips exactly as in `09-ANIMATION-SPEC.md`.
-5. **Export:** `assets/export/<faction>/<piece>.glb` with Draco/Meshopt + KTX2; run `gltf-transform` validation.
-6. **Register:** add the entry to `packages/factions/<faction>.ts` (`model: { kind: 'glb', url, clips? }`). The Character Manager normalises it to the piece height, applies the awaken shader, maps clips, and falls back to the placeholder if loading fails (ADR-020). To try a file first, use `?glb=<type>:<url>` in a dev build. Use Meshopt, not Draco, compression.
-7. **Verify:** automated check (bounds within footprint, required clips present, triangle budget) plus a visual silhouette test screenshot.
-8. **Mark status** in this file. Only mark ✅ after in-game verification.
+2. **Quick path (no Blender):** `scripts/optimize-model.sh <raw.glb> apps/web/public/assets/models/<faction>-<piece>.glb <tris>` welds, decimates to budget, caps textures at 2048² and Meshopt-compresses (ADR-022). Keep the raw file in `assets/source/<piece>/` (git-ignored). That's enough for a static statue; rig and clips still need the steps below.
+3. **Clean up in Blender:** fix scale/orientation (+Z forward, feet at origin), retopology to budget, UVs, bake normal/AO to 2K, apply the shared stone material, paint the rune/crack/eye mask, LOD1.
+4. **Rig:** humanoids through Mixamo auto-rig (then verify the skeleton naming matches our rig profile); horse with our quadruped rig template.
+5. **Animate:** retarget shared clips, author the signature clips, name clips exactly as in `09-ANIMATION-SPEC.md`.
+6. **Export:** `assets/export/<faction>/<piece>.glb` with Draco/Meshopt + KTX2; run `gltf-transform` validation.
+7. **Register:** add the entry to `packages/factions/<faction>.ts` (`model: { kind: 'glb', url, clips? }`). The Character Manager normalises it to the piece height, applies the awaken shader, maps clips, and falls back to the placeholder if loading fails (ADR-020). To try a file first, use `?glb=<type>:<url>` in a dev build. Use Meshopt, not Draco, compression.
+8. **Verify:** automated check (bounds within footprint, required clips present, triangle budget) plus a visual silhouette test screenshot.
+9. **Mark status** in this file. Only mark ✅ after in-game verification.
 
 Git LFS tracks `*.blend, *.glb, *.ktx2, *.png, *.wav, *.ogg` under `assets/`.

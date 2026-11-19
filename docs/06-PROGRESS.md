@@ -27,6 +27,11 @@
 
 ## Session log (newest first)
 
+### 2026-11-19 — Session 3g: first AI model (Covenant queen)
+- Owner supplied a queen GLB: 3.13 M tris, 90.6 MB, one JPEG, no rig. Raw file moved to `assets/source/queen/` (git-ignored).
+- `scripts/optimize-model.sh` (ADR-022): 11.6k tris, 1.0 MB, 2048². Registered as the **Covenant** Night Queen (dark robes and gold suit the Covenant). Verified in game: right height, faces the right way, 57–59 FPS.
+- Dominion queen stays on the placeholder until a pale/limestone version is generated.
+
 ### 2026-11-19 — Session 3f: vs AI (Stockfish)
 - Owner: pull vs AI forward; no budget for a 3D artist, so all models are AI-generated (OQ-14, OQ-15 resolved).
 - Stockfish 19 lite single-threaded in a Web Worker (`game/ai/engine.ts`), 8 levels with Skill Level, search caps and injected mistakes (`game/ai/levels.ts`), and a driver that waits for performances, battles and menus (`game/ai/aiPlayer.ts`).
