@@ -18,15 +18,16 @@ export const covenant: FactionManifest = {
     ui: '#a58bff',
   },
   stone: { roughness: 0.6, metalness: 0, trimMetalness: 0.55 },
+  modelTint: { color: '#4a4552', strength: 0 },
   territory: { lightTile: '#7c7684', darkTile: '#3b3742', glyph: 'moon', fog: '#5b6a8f' },
   pieces: {
     k: { name: 'Eclipse King', height: 1.55, model: placeholder, variants: 1 },
-    // AI-generated, decimated to budget (10 §7); static mesh, no rig or clips yet.
-    q: { name: 'Night Queen', height: 1.45, model: { kind: 'glb', url: '/assets/models/covenant-queen.glb' }, variants: 1 },
+    // Shared AI-generated models (ADR-022/023): decimated to budget, static (no rig or clips yet).
+    q: { name: 'Night Queen', height: 1.45, model: { kind: 'glb', url: '/assets/models/queen.glb' }, variants: 1 },
     n: { name: 'Gloom Rider', height: 1.5, model: placeholder, variants: 1 },
     b: { name: 'Veil Oracle', height: 1.4, model: placeholder, variants: 1 },
     r: { name: 'Obsidian Bulwark', height: 1.3, model: placeholder, variants: 1 },
-    p: { name: 'Shadeguard', height: 1.05, model: placeholder, variants: 3 },
+    p: { name: 'Shadeguard', height: 1.05, model: { kind: 'glb', url: '/assets/models/pawn.glb' }, variants: 3 },
   },
   battles: [
     { attacker: 'n', defender: '*', duel: 'hoof-strike' },

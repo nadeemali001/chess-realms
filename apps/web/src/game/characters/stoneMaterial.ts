@@ -8,7 +8,11 @@ import type { FactionManifest } from '@chess-realms/factions';
 import { stoneMaps } from '@/game/board/stoneTexture';
 import type { Slot } from './placeholders';
 
-export interface AwakenUniforms { uAwaken: { value: number }; uRuneColor: { value: Color } }
+export interface AwakenUniforms {
+  uAwaken: { value: number }; uRuneColor: { value: Color };
+  /** Faction recolour for GLB models (ADR-023). */
+  uTint: { value: Color }; uTintStrength: { value: number };
+}
 
 export interface CharacterMaterials {
   bySlot: Record<Slot, MeshStandardMaterial | MeshBasicMaterial>;
@@ -25,15 +29,22 @@ function livingStone(params: ConstructorParameters<typeof MeshStandardMaterial>[
  * Add the awaken behaviour to any MeshStandardMaterial (placeholders, and GLB models' own PBR materials).
  * Cracks are procedural in object space until models ship a rune/crack mask (08 §1).
  */
-export function patchLivingStone<M extends MeshStandardMaterial>(m: M, u: AwakenUniforms, cracks: boolean): M {
+export function patchLivingStone<M extends MeshStandardMaterial>(m: M, u: AwakenUniforms, cracks: boolean, tint = false): M {
   m.onBeforeCompile = (shader) => {
     shader.uniforms.uAwaken = u.uAwaken;
     shader.uniforms.uRuneColor = u.uRuneColor;
+    shader.uniforms.uTint = u.uTint;
+    shader.uniforms.uTintStrength = u.uTintStrength;
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vCrObj;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvCrObj = position;');
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vCrObj;\nuniform float uAwaken;\nuniform vec3 uRuneColor;')
+      .replace('#include <common>', '#include <common>\nvarying vec3 vCrObj;\nuniform float uAwaken;\nuniform vec3 uRuneColor;\nuniform vec3 uTint;\nuniform float uTintStrength;')
+      .replace(
+        '#include <map_fragment>',
+        // One shared model, two factions: keep the texture's light and shade, swap its colour (ADR-023).
+        `#include <map_fragment>\n${tint ? 'diffuseColor.rgb = mix(diffuseColor.rgb, uTint * (0.3 + 1.2 * dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114))), uTintStrength);' : ''}`,
+      )
       .replace(
         '#include <roughnessmap_fragment>',
         '#include <roughnessmap_fragment>\nroughnessFactor = max(0.2, roughnessFactor - 0.2 * uAwaken);',
@@ -52,13 +63,16 @@ ${cracks ? `{
 }` : 'totalEmissiveRadiance += uRuneColor * 0.15 * uAwaken;'}`,
       );
   };
-  m.customProgramCacheKey = () => `cr-living-stone-${cracks}`;
+  m.customProgramCacheKey = () => `cr-living-stone-${cracks}-${tint}`;
   return m;
 }
 
 /** One set per character (uniforms differ per character; the shader program is shared). */
 export function characterMaterials(f: FactionManifest): CharacterMaterials {
-  const uniforms: AwakenUniforms = { uAwaken: { value: 0 }, uRuneColor: { value: new Color(f.palette.rune) } };
+  const uniforms: AwakenUniforms = {
+    uAwaken: { value: 0 }, uRuneColor: { value: new Color(f.palette.rune) },
+    uTint: { value: new Color(f.modelTint.color) }, uTintStrength: { value: f.modelTint.strength },
+  };
   const maps = stoneMaps(f.emblem === 'sun' ? 'limestone' : 'basalt');
   const glow = new MeshBasicMaterial({ color: f.palette.rune, toneMapped: false });
   const rune = new Color(f.palette.rune);

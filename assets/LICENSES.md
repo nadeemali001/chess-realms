@@ -10,6 +10,7 @@ Source for the in-game credits (Phase 5). One entry per item: what, where it's u
 ## Models, textures, audio
 | Item | Used for | Tool / plan | Date | Prompt / seed | Commercial use confirmed |
 |---|---|---|---|---|---|
-| Covenant queen (`covenant-queen.glb`) | Night Queen | **TBD (owner)** | 2026-11-19 | **TBD** | **TBD** |
+| Queen (`queen.glb`) | Both queens | **TBD (owner)** | 2026-11-19 | **TBD** | **TBD** |
+| Pawn (`pawn.glb`) | All pawns | **TBD (owner)** | 2026-11-19 | **TBD** | **TBD** |
 
 AI-generated models need the tool, plan, date, prompt and seed recorded here (see `docs/10-ASSET-INVENTORY.md` §7).

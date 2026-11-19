@@ -46,7 +46,7 @@ function GlbBody({ source, height, uniforms, live }: {
       m.castShadow = m.receiveShadow = true;
       const patch = (mat: unknown) => {
         if (!(mat instanceof MeshStandardMaterial)) return mat;
-        const c = patchLivingStone(mat.clone(), uniforms, true);
+        const c = patchLivingStone(mat.clone(), uniforms, true, true);
         materials.push(c);
         return c;
       };

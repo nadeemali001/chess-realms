@@ -59,6 +59,11 @@ export interface FactionManifest {
   };
   /** PBR values for the shared stone material. */
   stone: { roughness: number; metalness: number; trimMetalness: number };
+  /**
+   * Recolour for GLB models (ADR-023): both factions can share one AI-generated model; the texture's
+   * luminance is re-tinted toward `color` by `strength` (0 = model as authored, 1 = fully re-tinted).
+   */
+  modelTint: { color: string; strength: number };
   /** Board territory (ranks 1–4 or 5–8, whichever this faction's home side is). */
   territory: { lightTile: string; darkTile: string; glyph: 'sun' | 'moon'; fog: string };
   pieces: Record<PieceType, PieceEntry>;

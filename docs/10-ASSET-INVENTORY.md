@@ -7,12 +7,12 @@ Nothing is ✅ yet. Since Phase 1 step 4 the game uses **labelled placeholder ch
 | Asset | Count per faction | Source plan | Status |
 |---|---|---|---|
 | King | 1 | AI-gen → Blender cleanup → Mixamo rig | 🧱 code placeholder |
-| Queen | 1 | same | Covenant: 🛠 AI-gen mesh in game, `covenant-queen.glb` (11.6k tris, 1.0 MB, 2048² base colour; no rig, clips, normal map or rune mask yet). Dominion: 🧱 code placeholder |
+| Queen | 1 | same | 🛠 AI-gen mesh in game for both factions, `queen.glb` (11.6k tris, 1.0 MB, 2048² base colour; recoloured per faction, ADR-023). No rig, clips, normal map or rune mask yet |
 | Bishop | 1 model (2 instances) | same | 🧱 code placeholder |
 | Rook guardian | 1 model (2 instances) | same, heavy-proportion humanoid rig | 🧱 code placeholder |
 | Knight rider | 1 model (2 instances) | same | 🧱 code placeholder (merged with horse proxy) |
 | Knight warhorse | 1 model (2 instances) | AI-gen → Blender → **custom quadruped rig** | 🧱 code placeholder |
-| Pawn soldiers | 3 variants (8 instances) | AI-gen → Blender → Mixamo rig | 🧱 code placeholder, 3 variants by file |
+| Pawn soldiers | 3 variants (8 instances) | AI-gen → Blender → Mixamo rig | 🛠 AI-gen mesh in game for both factions, `pawn.glb` (6.8k tris, 1.1 MB; one variant, ADR-023). No rig or clips yet |
 | Weapons/shields/crowns | ~10 props | Modelled in Blender or AI-gen, socket-attached | 🧱 merged into the placeholder characters |
 | **Total** | **9 models + props per faction → 18 character models** | | |
 

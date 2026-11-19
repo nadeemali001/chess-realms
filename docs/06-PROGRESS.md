@@ -27,6 +27,11 @@
 
 ## Session log (newest first)
 
+### 2026-11-19 — Session 3h: shared models, faction recolour, pawn
+- Owner: both queens should use the model, told apart by colour or a ring. ADR-023: per-faction `modelTint` recolour in the shader (Dominion pale limestone) + faction plinth with a gold/violet rune ring under every GLB piece.
+- Owner supplied a pawn GLB (15.8k tris, 5 MB) → `pawn.glb` 6.8k tris, 1.1 MB; used by both factions. `covenant-queen.glb` renamed `queen.glb`.
+- Verified in the browser: armies read apart at a glance. All tests green.
+
 ### 2026-11-19 — Session 3g: first AI model (Covenant queen)
 - Owner supplied a queen GLB: 3.13 M tris, 90.6 MB, one JPEG, no rig. Raw file moved to `assets/source/queen/` (git-ignored).
 - `scripts/optimize-model.sh` (ADR-022): 11.6k tris, 1.0 MB, 2048². Registered as the **Covenant** Night Queen (dark robes and gold suit the Covenant). Verified in game: right height, faces the right way, 57–59 FPS.

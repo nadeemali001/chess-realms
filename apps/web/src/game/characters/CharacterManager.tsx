@@ -29,6 +29,8 @@ const GAIT_BOB: Record<PieceType, [number, number]> = { p: [0.45, 0.03], k: [0.5
 const FLOAT = 0.05;
 /** Occlusion fade: chest height the battle camera must see, faded opacity, fade time (s). */
 const FOCUS_Y = 0.8, OCCLUDED_OPACITY = 0.2, FADE_S = 0.2;
+/** Height of the plinth under GLB characters. */
+const BASE_H = 0.05;
 
 /** Ids of characters currently faded for occlusion (dev handle `__chessRealmsFaded`, used by E2E). */
 export const fadedPieces = new Set<string>();
@@ -187,7 +189,20 @@ function PieceMesh(props: {
   return (
     <group ref={ref} name={`character:${piece.id}`} onPointerDown={onPointerDown} onClick={(e) => { e.stopPropagation(); onClick(); }}>
       <group ref={(g) => { modelGroups.current.after = g; }}>
-        <ModelOrPlaceholder source={source} height={faction.pieces[piece.type].height} uniforms={mats.uniforms} live={live} placeholder={renderModel(model)} />
+        {source.kind === 'glb' ? (
+          <>
+            {/* Faction plinth + rune ring: tells the armies apart even when they share a model (ADR-023). */}
+            <mesh material={mats.bySlot.deep} position={[0, BASE_H / 2, 0]} castShadow receiveShadow>
+              <cylinderGeometry args={[0.38, 0.41, BASE_H, 40]} />
+            </mesh>
+            <mesh material={mats.bySlot.glow} position={[0, BASE_H + 0.002, 0]} rotation-x={-Math.PI / 2}>
+              <ringGeometry args={[0.33, 0.37, 48]} />
+            </mesh>
+            <group position={[0, BASE_H, 0]}>
+              <ModelOrPlaceholder source={source} height={faction.pieces[piece.type].height} uniforms={mats.uniforms} live={live} placeholder={renderModel(model)} />
+            </group>
+          </>
+        ) : renderModel(model)}
       </group>
       {before && <group ref={(g) => { modelGroups.current.before = g; }} visible={false}>{renderModel(before)}</group>}
       {before && (
