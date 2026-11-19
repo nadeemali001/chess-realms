@@ -6,7 +6,7 @@
  * Screens are app state, not routes (ADR-014), so the WebGL scene is never torn down.
  */
 import { useEffect, useState } from 'react';
-import { startAutosave, useGame } from '@/game/state/gameStore';
+import { motionBusy, startAutosave, useGame } from '@/game/state/gameStore';
 import { useSettings } from '@/game/state/settingsStore';
 import { useFinisher } from '@/game/combat/finisherStore';
 import { useCamera } from '@/game/camera/cameraStore';
@@ -67,6 +67,12 @@ function Shell() {
   useEffect(() => {
     if (!playing) return;
     const onKey = (e: KeyboardEvent) => {
+      // Space skips a running move performance (battles handle their own Skip).
+      if (e.key === ' ' && !useFinisher.getState().active && motionBusy() && useUi.getState().overlay === null) {
+        e.preventDefault();
+        useGame.getState().skipMotion();
+        return;
+      }
       if (e.key !== 'Escape' || e.defaultPrevented || useFinisher.getState().active) return;
       const g = useGame.getState();
       if (g.pendingPromotion || g.drawOfferBy || (g.over && g.showOver)) return;

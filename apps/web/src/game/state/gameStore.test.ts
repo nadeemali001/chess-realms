@@ -10,6 +10,7 @@ const tc = (id: string) => TIME_CONTROLS.find((t) => t.id === id)!;
 beforeEach(() => {
   useSettings.getState().reset();
   useSettings.getState().set('battleLength', 'off'); // no finisher blocking input in unit tests
+  g().setWebgl(false); // no 3D movement performances either (tests that need them turn it back on)
   g().newGame(TIME_CONTROLS[0], undefined, undefined, 'w');
 });
 
@@ -61,7 +62,8 @@ describe('moves', () => {
 
   it('keeps the victim on the board while a battle plays, then removes it', () => {
     useSettings.getState().set('battleLength', 'full');
-    for (const [f, t] of [['e2', 'e4'], ['d7', 'd5'], ['e4', 'd5']] as const) g().attempt(f, t);
+    g().setWebgl(true);
+    for (const [f, t] of [['e2', 'e4'], ['d7', 'd5'], ['e4', 'd5']] as const) { g().attempt(f, t); g().skipMotion(); }
     expect(useFinisher.getState().active).not.toBeNull();
     expect(g().pieces.filter((p) => p.dying)).toHaveLength(1);
     expect(g().attempt('d8', 'd5')).toBe(false); // input waits for the battle (presentation only)
@@ -69,6 +71,45 @@ describe('moves', () => {
     useFinisher.getState().finish();
     expect(g().pieces).toHaveLength(31);
     expect(g().attempt('d8', 'd5')).toBe(true);
+  });
+});
+
+describe('movement performances (3D)', () => {
+  it('plan travel for the moved piece and hold input until it arrives; Skip releases it', () => {
+    g().setWebgl(true);
+    g().attempt('g1', 'f3');
+    const knight = g().pieces.find((p) => p.square === 'f3')!;
+    expect(knight.motion?.path).toHaveLength(3);
+    expect(knight.motion?.apex).toBe(1.2); // g2 pawn is in the way
+    expect(g().attempt('e7', 'e5')).toBe(false);
+    expect(g().game.turn).toBe('b'); // the rules already moved on
+    g().skipMotion();
+    expect(g().attempt('e7', 'e5')).toBe(true);
+  });
+
+  it('castling plans the king and rook together, both walking', () => {
+    g().newGame(TIME_CONTROLS[0], 'r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1');
+    g().setWebgl(true);
+    g().attempt('e1', 'g1');
+    const king = g().pieces.find((p) => p.square === 'g1')!, rook = g().pieces.find((p) => p.square === 'f1')!;
+    expect(king.motion?.gait).toBe('walk');
+    expect(rook.motion).toBeDefined();
+    expect(king.motionAt).toBe(rook.motionAt);
+  });
+
+  it('a promoting pawn keeps its pawn look until it arrives', () => {
+    g().newGame(TIME_CONTROLS[0], 'k7/4P3/8/8/8/8/8/K7 w - - 0 1');
+    g().setWebgl(true);
+    g().attempt('e7', 'e8');
+    g().promote('q');
+    const p = g().pieces.find((x) => x.square === 'e8')!;
+    expect(p.type).toBe('q');
+    expect(p.promotedFrom).toBe('p');
+  });
+
+  it('the 2D board does not animate', () => {
+    g().attempt('g1', 'f3');
+    expect(g().pieces.find((p) => p.square === 'f3')!.motion).toBeUndefined();
   });
 });
 

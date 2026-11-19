@@ -39,9 +39,9 @@ Remaining (detailed in `12-PHASE1-PLAN.md`):
 ## Phase 2 — Living Characters ⬜
 - [ ] Quality gate first: **Knight** (rider + horse) generated, cleaned, rigged, animated: dormant, awaken, idle, gallop, jump, return to stone
 - [ ] Owner review of the Knight gate (risks R1/R2), then the other 5 types × 2 factions
-- [ ] Animation Controller state machine with AnimationMixer, path following, facing, cross-fades
+- [ ] Animation Controller state machine with AnimationMixer, path following, facing, cross-fades. Path following, facing and states done (ADR-019); mixer and cross-fades wait for rigged models
 - [ ] Stone/awake material system (awaken, cracks, eyes, runes)
-- [ ] Walk/run gaits per type; castling and promotion sequences
+- [ ] Walk/run gaits per type; castling and promotion sequences. Gait selection and timing, castling and promotion done against placeholders; clips wait for models
 - [ ] **Engine re-evaluation** checkpoint (ADR-013)
 
 ## Phase 3 — Combat ⬜

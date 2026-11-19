@@ -19,7 +19,7 @@ async function begin(page: Page, timeControl = 'No clock') {
   await page.getByRole('button', { name: 'Play Game' }).click();
   await page.getByRole('dialog', { name: 'New battle' }).getByText(timeControl, { exact: true }).click();
   await page.getByRole('button', { name: 'Begin battle' }).click();
-  await expect(page.getByRole('grid', { name: 'Chess board' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Pause/ })).toBeVisible();
 }
 
 const square = (page: Page, sq: string) =>
@@ -101,4 +101,15 @@ test('an illegal click is refused and keeps the selection', async ({ page }) => 
   await expect(square(page, 'e2')).toHaveClass(/sel/);
   await square(page, 'e4').click();
   await expect(page.getByRole('list', { name: 'Moves' })).toContainText('e4');
+});
+
+test('3D: a move performance holds input until it arrives, and Space skips it', async ({ page }) => {
+  await freshStart(page, { board2d: false });
+  await begin(page);
+  const store = (code: string) => page.evaluate(code);
+  await store("window.__chessRealms.getState().attempt('g1', 'f3')");
+  expect(await store("window.__chessRealms.getState().attempt('e7', 'e5')")).toBe(false); // knight still galloping
+  await page.keyboard.press('Space');
+  expect(await store("window.__chessRealms.getState().attempt('e7', 'e5')")).toBe(true);
+  await expect(page.getByRole('list', { name: 'Moves' })).toContainText('e5');
 });

@@ -8,7 +8,7 @@ import { planFinisher } from '@chess-realms/animation';
 import { useFinisher } from '@/game/combat/finisherStore';
 import { colorOfFaction, factionOf, useSettings } from './settingsStore';
 import { clearSave, writeSave, type SaveData } from './save';
-import { applyEvents, piecesFromBoard, type LivePiece } from './pieces';
+import { applyEvents, arrivalTime, finishMotions, piecesFromBoard, type LivePiece } from './pieces';
 
 export interface TimeControl { id: string; label: string; initialMs: number | null; incMs: number }
 
@@ -51,6 +51,8 @@ export interface GameStore {
   clickSquare: (sq: Square) => void;
   select: (sq: Square) => void;
   deny: (sq: Square) => void;
+  /** Skip running movement performances (Space). */
+  skipMotion: () => void;
   attempt: (from: Square, to: Square) => boolean;
   promote: (piece: PromotionPiece | null) => void;
   undo: () => void;
@@ -77,6 +79,8 @@ function freshGame(fen?: string) {
 }
 
 const finisherBusy = () => useFinisher.getState().active !== null;
+/** A piece is still travelling to its square (03 §4: input waits for the performance or a skip). */
+export const motionBusy = () => performance.now() < arrivalTime(useGame.getState().pieces);
 let lastTick = 0;
 
 export const useGame = create<GameStore>((set, get) => {
@@ -84,7 +88,7 @@ export const useGame = create<GameStore>((set, get) => {
 
   function canAct() {
     const s = get();
-    return !s.over && s.viewPly === null && !s.pendingPromotion && !finisherBusy();
+    return !s.over && s.viewPly === null && !s.pendingPromotion && !finisherBusy() && !motionBusy();
   }
 
   function commit(from: Square, to: Square, promotion?: PromotionPiece): boolean {
@@ -99,7 +103,8 @@ export const useGame = create<GameStore>((set, get) => {
     const capture = events.find((e): e is Extract<GameEvent, { type: 'captured' }> => e.type === 'captured');
     const mode = useSettings.getState().battleLength;
     const withFinisher = !!capture && mode !== 'off' && uses3d(s.webgl);
-    const pieces = applyEvents(s.pieces, events, withFinisher);
+    const animate = uses3d(s.webgl);
+    const pieces = applyEvents(s.pieces, events, { keepVictim: withFinisher, animate, speed: useSettings.getState().moveSpeed });
     const over = events.find((e): e is GameOver => e.type === 'gameOver') ?? null;
 
     set({ pieces, selected: null, pendingPromotion: null, drawOfferBy: null, clocks, over, showOver: !!over && !withFinisher, rev: s.rev + 1, note: null });
@@ -116,7 +121,7 @@ export const useGame = create<GameStore>((set, get) => {
         attackerId: attacker.id,
         victimId: victim.id,
         onEnd: () => set((st) => ({
-          pieces: st.pieces.filter((p) => !p.dying).map((p) => (p.id === attacker.id ? { ...p, from: p.square, movedAt: 0 } : p)),
+          pieces: st.pieces.filter((p) => !p.dying).map((p) => (p.id === attacker.id ? { ...p, motion: undefined, motionAt: undefined, promotedFrom: undefined } : p)),
           showOver: st.over !== null,
         })),
       });
@@ -175,6 +180,8 @@ export const useGame = create<GameStore>((set, get) => {
       if ((s.selected && s.selected !== sq) || occupant) { get().deny(sq); return; }
       set({ selected: null });
     },
+
+    skipMotion: () => set((s) => ({ pieces: finishMotions(s.pieces) })),
 
     deny: (sq) => set((s) => ({ denied: { square: sq, seq: (s.denied?.seq ?? 0) + 1 } })),
 

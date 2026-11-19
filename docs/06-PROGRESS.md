@@ -2,9 +2,9 @@
 
 ## Current state
 - **Product:** CHESS REALMS (ADR-010).
-- **Phase:** 1 — Playable Chess Prototype. **Steps 1–9 done; step 10 (owner play-test + sign-off) is next.**
+- **Phase:** 1 built (steps 1–9); owner play-test still welcome. **Phase 2 code-side work started** (ADR-018): movement controller done; GLB loader next.
 - **Code:** see the session 2 log below. Highlights: `@chess-realms/*` scope, `packages/factions`, stone battlefield, labelled placeholder characters with an awaken shader, camera presets, full UI shell (ADR-014), save/continue, Electron desktop build (ADR-017).
-- **Tests:** 108 unit (chess-core 65, factions 12, animation 9, web 22) + 7 Playwright E2E, all green.
+- **Tests:** 123 unit (chess-core 65, factions 12, animation 20, web 26) + 8 Playwright E2E, all green.
 - **Desktop smoke test (2026-11-18, packaged app):** launches from `app://`, renders 3D (WebGL2), a 3D click-move plays e4, the save is written to `~/Library/Application Support/Chess Realms/save.json`, and kill -9 → relaunch → Continue restores the game.
 - **FPS (reference machine: Apple M4, packaged Electron app, 1440×868 window at 2× DPR, High preset, placeholders, idle board): 60.3 fps.** (Chrome measured 30 because of a browser frame cap, not the GPU.)
 
@@ -24,6 +24,13 @@
 ---
 
 ## Session log (newest first)
+
+### 2026-11-19 — Session 3b: Phase 2 movement controller (ADR-018, ADR-019)
+- Owner chose to start Phase 2 code before the play-test.
+- `planMove` / `sampleMove`: awaken → travel along the real path → turn to the enemy → return to stone. Per-type speeds with a 2.2 s cap and Move-speed scaling, ease-out over the last 0.4 m, facing toward travel, a knight's L with corner turn and jump (1.2 m blocked / 0.6 m clear), gaits (pawn charge, queen glide-run, king never runs). Castling walks king and rook together.
+- Promotion: the pawn travels as a pawn; the new piece appears under a rune pillar on arrival.
+- Placeholder gait stand-ins: distance-driven bob (rook stomps, bishop floats and glides).
+- Input waits for arrival; Space or drag-drop skips. +11 animation tests, +4 store tests, +1 E2E.
 
 ### 2026-11-19 — Session 3: Phase 1 polish (03 §4 gaps)
 - Denied cue on refused clicks (illegal target or enemy piece): red cross shake on the 3D board, red pulse on the 2D board; the selection is kept. Drag drops onto an illegal square are refused the same way.

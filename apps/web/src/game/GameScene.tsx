@@ -92,7 +92,10 @@ export function GameScene({ attract = false }: { attract?: boolean }) {
     setDragging(false);
     if (controlsRef.current) controlsRef.current.enabled = true;
     const sq = worldToSquare(e.point.x, e.point.z);
-    if (d.moved && sq && sq !== d.from && !useGame.getState().attempt(d.from, sq)) useGame.getState().deny(sq);
+    if (!d.moved || !sq || sq === d.from) return;
+    const g = useGame.getState();
+    if (!g.attempt(d.from, sq)) g.deny(sq);
+    else if (!useFinisher.getState().active) useGame.getState().skipMotion(); // carried by hand: no replayed walk
   }
 
   const clickSquare = (sq: Square) => useGame.getState().clickSquare(sq);

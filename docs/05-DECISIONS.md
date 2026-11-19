@@ -100,3 +100,12 @@ Add new entries at the bottom. Never delete entries; supersede them instead.
 - **Context:** pnpm 12 refuses electron-builder because a subdependency (`@electron/node-gyp`) is git-hosted (`blockExoticSubdeps`). `@electron/packager` and Electron's own postinstall both unzip with a library that silently dies under Node 26.
 - **Decision:** `apps/desktop/scripts-package.cjs` uses Electron's documented manual layout: copy the prebuilt `Electron.app`, add `Resources/app` (main + preload) and `Resources/web` (static export), set the Info.plist name/id, ad-hoc sign, then `hdiutil` → dmg. The security setting stays on. The main process finds the web root on disk (the bundle keeps Electron's executable name, so `app.isPackaged` is false).
 - **Consequences:** Unsigned, macOS-only build for now. Real signing, notarisation, icons, Windows/Linux and auto-update get revisited in Phase 5 (electron-builder may work by then, or use Electron Forge). If `node_modules/electron/dist` is incomplete after install, re-extract the cached zip with `ditto -x -k` (see `06-PROGRESS.md` Known issues).
+
+### ADR-018 — Start Phase 2 code before the Phase 1 play-test
+- **Date:** 2026-11-19 · **Status:** Accepted (owner: "Start Phase 2 code")
+- **Decision:** Phase 1 counts as provisionally signed off. Model-independent Phase 2 systems (movement controller, GLB loading with placeholder fallback) are built against the placeholders while the owner play-tests and prepares the Knight models. The Knight quality gate still needs real models and owner review.
+
+### ADR-019 — Movement performances are pure plans attached to pieces
+- **Date:** 2026-11-19 · **Status:** Accepted
+- **Decision:** `packages/animation/src/motion.ts` turns a move into a `MovePlan` covering the path (a knight's L), gait, jump apex, phase times and speed profile. `sampleMove(plan, ms)` returns position, yaw, state and awaken. `applyEvents` attaches a plan to every moved piece (castling: king and rook together). The Character Manager only samples it. Input waits until arrival; Space or a drag-drop skips. The 2D board never animates.
+- **Consequences:** Clips (Phase 2 models) plug in by mapping `MotionState` to clip names; distance travelled drives gait phase, so feet don't slide. Battles still use the Phase 0 finisher poses until Phase 3.

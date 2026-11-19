@@ -6,19 +6,26 @@
  */
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, type RefObject } from 'react';
-import type { Group, Vector3 } from 'three';
-import type { Square } from '@chess-realms/chess-core';
+import type { Group, Mesh, MeshBasicMaterial, Vector3 } from 'three';
+import type { PieceType, Square } from '@chess-realms/chess-core';
 import { pawnVariant } from '@chess-realms/factions';
-import { attackerPose, victimPose } from '@chess-realms/animation';
+import { attackerPose, restYaw, sampleMove, victimPose, type MotionState } from '@chess-realms/animation';
 import { finisherTime, useFinisher } from '@/game/combat/finisherStore';
 import type { LivePiece } from '@/game/state/pieces';
 import { toXZ } from '@/game/board/coords';
-import { useFaction, useSettings } from '@/game/state/settingsStore';
+import { useFaction } from '@/game/state/settingsStore';
 import { placeholderModel, SLOTS, type SocketName } from './placeholders';
 import { characterMaterials } from './stoneMaterial';
 
-const MOVE_MS = 450;
 const FILES = 'abcdefgh';
+
+/**
+ * Stand-in for gait clips until skinned models exist (Phase 2 gate): a vertical bob per stride, driven by
+ * distance travelled so it never slides. [stride length m, bob height m]. Bishops glide (no bob).
+ */
+const GAIT_BOB: Record<PieceType, [number, number]> = { p: [0.45, 0.03], k: [0.5, 0.02], q: [0.7, 0.02], r: [0.55, 0.06], b: [1, 0], n: [0.9, 0.05] };
+/** Bishops float a few centimetres while awake (08 §2). */
+const FLOAT = 0.05;
 
 export type Drag = { id: string; from: Square; point: Vector3; moved: boolean };
 
@@ -49,32 +56,68 @@ function PieceMesh(props: {
 }) {
   const { piece, selected, dragRef, onPointerDown, onClick } = props;
   const ref = useRef<Group>(null);
-  // Characters face the enemy: local +Z is forward (08 §1). White starts on the +Z side.
-  const restYaw = piece.color === 'w' ? Math.PI : 0;
+  const rest = restYaw(piece.color);
   const faction = useFaction(piece.color);
-  const variant = piece.type === 'p' ? pawnVariant(FILES.indexOf(piece.home[0]!), faction.pieces.p.variants) : 0;
-  const model = useMemo(() => placeholderModel(faction, piece.type, variant), [faction, piece.type, variant]);
+  const variant = pawnVariant(FILES.indexOf(piece.home[0]!), faction.pieces.p.variants);
+  // A promoting pawn is shown as a pawn until it arrives; the swap happens under the rune pillar.
+  const model = useMemo(() => placeholderModel(faction, piece.type, piece.type === 'p' ? variant : 0), [faction, piece.type, variant]);
+  const before = useMemo(() => (piece.promotedFrom ? placeholderModel(faction, piece.promotedFrom, variant) : null), [faction, piece.promotedFrom, variant]);
   const mats = useMemo(() => characterMaterials(faction), [faction]);
   useEffect(() => () => { for (const m of Object.values(mats.bySlot)) m.dispose(); }, [mats]);
   const awaken = useRef(0);
+  const modelGroups = useRef<{ before: Group | null; after: Group | null }>({ before: null, after: null });
+  const pillar = useRef<Mesh>(null);
 
   useFrame(({ clock }, dt) => {
     const g = ref.current;
     if (!g) return;
     g.rotation.order = 'YXZ';
     const now = performance.now();
-    const moveMs = MOVE_MS / useSettings.getState().moveSpeed;
 
-    // Awakening (09 §4): 0→1 over 0.6 s, back to stone over 0.5 s. Selected statues flicker.
+    // Battle poses (Phase 0 finisher timelines) take over both participants while a battle plays.
     const a = useFinisher.getState().active;
     const inFinisher = !!a && (piece.id === a.attackerId || piece.id === a.victimId);
-    const moving = now - piece.movedAt < moveMs + 150;
     const dragging = dragRef.current?.id === piece.id;
-    let target = inFinisher || moving || dragging ? 1 : 0;
+
+    let state: MotionState = 'dormant';
+    let planAwaken = 0;
+    let x: number, y = 0, z: number, yaw = rest;
+    const sample = piece.motion && piece.motionAt !== undefined ? sampleMove(piece.motion, now - piece.motionAt) : null;
+    if (sample) {
+      [x, y, z] = sample.pos;
+      yaw = sample.yaw;
+      state = sample.state;
+      planAwaken = sample.awaken;
+      const [stride, h] = GAIT_BOB[piece.type];
+      if ((state === 'walk' || state === 'run' || state === 'gallop') && h > 0) y += Math.abs(Math.sin((sample.distance / stride) * Math.PI)) * h;
+    } else {
+      [x, z] = toXZ(piece.square);
+    }
+
+    // Material: plan awaken while performing, battles fully awake, selection flickers (09 §4).
+    let target = inFinisher || dragging ? 1 : planAwaken;
     if (selected && !dragging) target = 0.55 + 0.25 * Math.sin(clock.elapsedTime * 9) * Math.sin(clock.elapsedTime * 3.7);
     const rate = target > awaken.current ? 1 / 0.6 : 1 / 0.5;
-    awaken.current += Math.sign(target - awaken.current) * Math.min(Math.abs(target - awaken.current), rate * dt * (selected ? 4 : 1));
+    const step = sample && !sample.done ? 1 : rate * dt * (selected ? 4 : 1); // performances set awaken exactly
+    awaken.current += Math.sign(target - awaken.current) * Math.min(Math.abs(target - awaken.current), step);
     mats.setAwaken(awaken.current);
+
+    // Promotion swap: pawn until arrival, then the new piece rises out of a rune pillar.
+    const arrived = !sample || now - piece.motionAt! >= piece.motion!.t.arrive;
+    const want = before && !arrived ? 'before' : 'after';
+    const mg = modelGroups.current;
+    if (mg.before) mg.before.visible = want === 'before';
+    if (mg.after) mg.after.visible = want === 'after';
+    const pl = pillar.current;
+    if (pl) {
+      const since = before && sample ? now - (piece.motionAt! + piece.motion!.t.arrive) : -1;
+      pl.visible = since > -150 && since < 700;
+      if (pl.visible) {
+        const u = Math.max(0, since + 150) / 850;
+        pl.scale.set(1 - u * 0.4, 0.4 + u * 1.2, 1 - u * 0.4);
+        (pl.material as MeshBasicMaterial).opacity = 0.75 * Math.sin(Math.PI * u);
+      }
+    }
 
     if (inFinisher && a) {
       const tl = finisherTime(a);
@@ -88,31 +131,34 @@ function PieceMesh(props: {
 
     g.visible = !piece.dying;
     g.scale.setScalar(1);
-    g.rotation.set(0, restYaw, 0);
-
     const d = dragRef.current;
     if (d && d.id === piece.id) {
       g.position.set(d.point.x, 0.3, d.point.z);
+      g.rotation.set(0, rest, 0);
       return;
     }
-
-    const t = Math.min(1, (now - piece.movedAt) / moveMs);
-    const e = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
-    const [fx, fz] = toXZ(piece.from);
-    const [tx, tz] = toXZ(piece.square);
-    g.position.x = fx + (tx - fx) * e;
-    g.position.z = fz + (tz - fz) * e;
-    const hop = piece.type === 'n' ? Math.sin(Math.PI * t) * 1.1 : 0;
     const lift = selected ? 0.06 + Math.sin(clock.elapsedTime * 4) * 0.02 : 0;
-    g.position.y = hop + lift;
+    const float = piece.type === 'b' ? FLOAT * awaken.current : 0;
+    g.position.set(x, y + lift + float, z);
+    g.rotation.set(0, yaw, 0);
   });
+
+  const renderModel = (m: typeof model) =>
+    SLOTS.map((slot) => {
+      const geo = m.geometry[slot];
+      return geo ? <mesh key={slot} geometry={geo} material={mats.bySlot[slot]} castShadow={slot !== 'glow'} receiveShadow={slot !== 'glow'} /> : null;
+    });
 
   return (
     <group ref={ref} name={`character:${piece.id}`} onPointerDown={onPointerDown} onClick={(e) => { e.stopPropagation(); onClick(); }}>
-      {SLOTS.map((slot) => {
-        const geo = model.geometry[slot];
-        return geo ? <mesh key={slot} geometry={geo} material={mats.bySlot[slot]} castShadow={slot !== 'glow'} receiveShadow={slot !== 'glow'} /> : null;
-      })}
+      <group ref={(g) => { modelGroups.current.after = g; }}>{renderModel(model)}</group>
+      {before && <group ref={(g) => { modelGroups.current.before = g; }} visible={false}>{renderModel(before)}</group>}
+      {before && (
+        <mesh ref={pillar} position={[0, 0.8, 0]} visible={false}>
+          <cylinderGeometry args={[0.32, 0.4, 1.6, 24, 1, true]} />
+          <meshBasicMaterial color={faction.palette.rune} transparent opacity={0} depthWrite={false} toneMapped={false} side={2} />
+        </mesh>
+      )}
       {(Object.keys(model.sockets) as SocketName[]).map((n) => <object3D key={n} name={n} position={model.sockets[n]} />)}
     </group>
   );

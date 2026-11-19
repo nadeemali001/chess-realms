@@ -8,13 +8,11 @@
  */
 import type { Color, PieceType, Square } from '@chess-realms/chess-core';
 
-export type Vec3 = [number, number, number];
-export type FinisherMode = 'full' | 'short' | 'off';
+import { squareToWorld, type Vec3 } from './board';
 
-const FILES = 'abcdefgh';
-export function squareToWorld(s: Square): Vec3 {
-  return [FILES.indexOf(s[0]!) - 3.5, 0, 4.5 - Number(s[1])];
-}
+export * from './board';
+export * from './motion';
+export type FinisherMode = 'full' | 'short' | 'off';
 
 // ---------- specs ----------
 export interface FinisherSpec {
