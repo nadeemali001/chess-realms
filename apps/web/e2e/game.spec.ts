@@ -113,3 +113,13 @@ test('3D: a move performance holds input until it arrives, and Space skips it', 
   expect(await store("window.__chessRealms.getState().attempt('e7', 'e5')")).toBe(true);
   await expect(page.getByRole('list', { name: 'Moves' })).toContainText('e5');
 });
+
+test('3D: a bystander between the battle camera and the fight fades, then returns', async ({ page }) => {
+  await freshStart(page, { board2d: false, battleLength: 'full' });
+  await begin(page);
+  // Queen takes d5; white rooks on e5/e4 stand between the fight and the low side camera.
+  await page.evaluate(() => (window as any).__chessRealms.getState().newGame(undefined, 'k7/8/8/3pR3/3QR3/8/8/7K w - - 0 1', undefined, 'w'));
+  await page.evaluate(() => (window as any).__chessRealms.getState().attempt('d4', 'd5'));
+  await expect.poll(() => page.evaluate(() => (window as any).__chessRealmsFaded.size), { timeout: 8000 }).toBeGreaterThan(0);
+  await expect.poll(() => page.evaluate(() => (window as any).__chessRealmsFaded.size), { timeout: 15000 }).toBe(0);
+});

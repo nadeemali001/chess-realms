@@ -3,7 +3,7 @@
  * `uAwaken` (0 dormant → 1 awake: cracks glow in the rune colour, roughness drops) and `uRuneColor`.
  * Cracks are procedural in object space until real rune/crack masks exist.
  */
-import { Color, MeshBasicMaterial, MeshStandardMaterial } from 'three';
+import { Color, MeshBasicMaterial, MeshStandardMaterial, type Mesh, type Object3D } from 'three';
 import type { FactionManifest } from '@chess-realms/factions';
 import { stoneMaps } from '@/game/board/stoneTexture';
 import type { Slot } from './placeholders';
@@ -78,4 +78,20 @@ export function characterMaterials(f: FactionManifest): CharacterMaterials {
       glow.color.copy(dim).lerp(rune, Math.min(1, a * 1.5)).multiplyScalar(1 + a * 1.5);
     },
   };
+}
+
+/**
+ * Fade a character (every mesh material under `root`) to `opacity`. Materials are per character, so this
+ * never touches other pieces. Transparency is toggled only at the boundary to avoid needless recompiles.
+ */
+export function setGroupOpacity(root: Object3D, opacity: number) {
+  const fading = opacity < 0.999;
+  root.traverse((o) => {
+    const mesh = o as Mesh;
+    if (!mesh.isMesh) return;
+    for (const m of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
+      m.opacity = opacity;
+      if (m.transparent !== fading) { m.transparent = fading; m.depthWrite = !fading; m.needsUpdate = true; }
+    }
+  });
 }

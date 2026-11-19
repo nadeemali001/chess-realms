@@ -4,7 +4,7 @@
 - **Product:** CHESS REALMS (ADR-010).
 - **Phase:** 1 built (steps 1–9); owner play-test still welcome. **Phase 2 code-side work started** (ADR-018): movement controller and GLB loader done; the Knight gate now only needs the models.
 - **Code:** see the session 2 log below. Highlights: `@chess-realms/*` scope, `packages/factions`, stone battlefield, labelled placeholder characters with an awaken shader, camera presets, full UI shell (ADR-014), save/continue, Electron desktop build (ADR-017).
-- **Tests:** 125 unit (chess-core 65, factions 12, animation 20, web 28) + 8 Playwright E2E, all green.
+- **Tests:** 131 unit (chess-core 65, factions 12, animation 26, web 28) + 9 Playwright E2E, all green.
 - **Desktop smoke test (2026-11-18, packaged app):** launches from `app://`, renders 3D (WebGL2), a 3D click-move plays e4, the save is written to `~/Library/Application Support/Chess Realms/save.json`, and kill -9 → relaunch → Continue restores the game.
 - **FPS (reference machine: Apple M4, packaged Electron app, 1440×868 window at 2× DPR, High preset, placeholders, idle board): 60.3 fps.** (Chrome measured 30 because of a browser frame cap, not the GPU.)
 
@@ -19,12 +19,16 @@
 - Shells started from VS Code have `ELECTRON_RUN_AS_NODE=1`; launch Electron with `env -u ELECTRON_RUN_AS_NODE …` or it acts as plain Node.
 - After `pnpm install`, `node_modules/electron/dist` may be incomplete (unzip fails under Node 26). Fix: `ditto -x -k ~/Library/Caches/electron/*/electron-v39.2.3-darwin-arm64.zip <electron>/dist` and write `Electron.app/Contents/MacOS/Electron` to `<electron>/path.txt`.
 - Finisher poses still use the Phase 0 timelines (launch-and-tumble); Phase 3 replaces them with the crumble (ADR-003 amended).
-- Cinematic camera has no occlusion handling yet (Phase 2: fade occluders).
 - Stone textures are procedural (ADR-015); CC0 PBR sets need the Git LFS decision first.
 
 ---
 
 ## Session log (newest first)
+
+### 2026-11-19 — Session 3e: camera occlusion
+- Battle camera occlusion: bystanders standing between the camera and the fight fade to 20 % over 0.2 s and return afterwards. Pure cylinder-vs-view test in `packages/animation/src/occlusion.ts`; fade via `setGroupOpacity` (works for placeholders and GLBs).
+- Dev handle `__chessRealmsFaded` (ids of faded pieces). +6 animation tests, +1 E2E.
+- With this, every Phase 2 item that does not need models is done; the rest waits on the Knight gate.
 
 ### 2026-11-19 — Session 3d: awaken polish
 - Glowing cracks now spread outward from the chest as a statue awakens (09 §4).

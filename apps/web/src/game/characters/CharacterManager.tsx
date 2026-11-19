@@ -9,13 +9,13 @@ import { useEffect, useMemo, useRef, type RefObject } from 'react';
 import type { Group, Mesh, MeshBasicMaterial, Vector3 } from 'three';
 import type { PieceType, Square } from '@chess-realms/chess-core';
 import { pawnVariant } from '@chess-realms/factions';
-import { attackerPose, restYaw, sampleMove, victimPose, type MotionState } from '@chess-realms/animation';
+import { attackerPose, occludes, OCCLUDER_RADIUS, restYaw, sampleMove, victimPose, type MotionState, type Vec3 } from '@chess-realms/animation';
 import { finisherTime, useFinisher } from '@/game/combat/finisherStore';
 import type { LivePiece } from '@/game/state/pieces';
 import { toXZ } from '@/game/board/coords';
 import { useFaction } from '@/game/state/settingsStore';
 import { placeholderModel, SLOTS, type SocketName } from './placeholders';
-import { characterMaterials } from './stoneMaterial';
+import { characterMaterials, setGroupOpacity } from './stoneMaterial';
 import { devModelOverride, ModelOrPlaceholder, type LiveState } from './GlbBody';
 
 const FILES = 'abcdefgh';
@@ -27,6 +27,11 @@ const FILES = 'abcdefgh';
 const GAIT_BOB: Record<PieceType, [number, number]> = { p: [0.45, 0.03], k: [0.5, 0.02], q: [0.7, 0.02], r: [0.55, 0.06], b: [1, 0], n: [0.9, 0.05] };
 /** Bishops float a few centimetres while awake (08 §2). */
 const FLOAT = 0.05;
+/** Occlusion fade: chest height the battle camera must see, faded opacity, fade time (s). */
+const FOCUS_Y = 0.8, OCCLUDED_OPACITY = 0.2, FADE_S = 0.2;
+
+/** Ids of characters currently faded for occlusion (dev handle `__chessRealmsFaded`, used by E2E). */
+export const fadedPieces = new Set<string>();
 
 export type Drag = { id: string; from: Square; point: Vector3; moved: boolean };
 
@@ -72,9 +77,11 @@ function PieceMesh(props: {
   const modelGroups = useRef<{ before: Group | null; after: Group | null }>({ before: null, after: null });
   const pillar = useRef<Mesh>(null);
   const live = useRef<LiveState>({ state: 'dormant', awaken: 0 });
+  const opacity = useRef(1);
+  useEffect(() => () => { fadedPieces.delete(piece.id); }, [piece.id]);
   const source = useMemo(() => devModelOverride(piece.type) ?? faction.pieces[piece.type].model, [faction, piece.type]);
 
-  useFrame(({ clock }, dt) => {
+  useFrame(({ clock, camera }, dt) => {
     const g = ref.current;
     if (!g) return;
     g.rotation.order = 'YXZ';
@@ -130,6 +137,21 @@ function PieceMesh(props: {
         pl.scale.set(1 - u * 0.4, 0.4 + u * 1.2, 1 - u * 0.4);
         (pl.material as MeshBasicMaterial).opacity = 0.75 * Math.sin(Math.PI * u);
       }
+    }
+
+    // Occlusion: bystanders between the battle camera and the fight fade out of the way (02 §3).
+    let fadeTo = 1;
+    if (a && !inFinisher && !piece.dying) {
+      const at = attackerPose(a.plan, finisherTime(a)).pos;
+      const cam = camera.position;
+      const focus: Vec3[] = [[at[0], FOCUS_Y, at[2]], [a.plan.victim[0], FOCUS_Y, a.plan.victim[2]]];
+      if (occludes([cam.x, cam.y, cam.z], focus, { x, z, radius: OCCLUDER_RADIUS, height: faction.pieces[piece.type].height })) fadeTo = OCCLUDED_OPACITY;
+    }
+    if (opacity.current !== fadeTo) {
+      const o = opacity.current;
+      opacity.current = o + Math.sign(fadeTo - o) * Math.min(Math.abs(fadeTo - o), dt / FADE_S);
+      for (const grp of [mg.before, mg.after]) if (grp) setGroupOpacity(grp, opacity.current);
+      if (opacity.current < 1) fadedPieces.add(piece.id); else fadedPieces.delete(piece.id);
     }
 
     if (inFinisher && a) {

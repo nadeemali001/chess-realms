@@ -12,6 +12,7 @@ import { squareToWorld, type Vec3 } from './board';
 
 export * from './board';
 export * from './motion';
+export * from './occlusion';
 export type FinisherMode = 'full' | 'short' | 'off';
 
 // ---------- specs ----------

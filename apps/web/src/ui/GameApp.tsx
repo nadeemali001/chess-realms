@@ -22,6 +22,7 @@ import { PauseMenu } from './PauseMenu';
 import { SettingsPanel } from './SettingsPanel';
 import { SetupDialog } from './SetupDialog';
 import { useUi } from './uiStore';
+import { fadedPieces } from '@/game/characters/CharacterManager';
 
 function hasWebGL() {
   try {
@@ -38,7 +39,7 @@ export function GameApp() {
   useEffect(() => {
     useGame.getState().setWebgl(hasWebGL());
     if (process.env.NODE_ENV !== 'production') {
-      Object.assign(window, { __chessRealms: useGame, __chessRealmsSettings: useSettings, __chessRealmsUi: useUi, __chessRealmsCamera: useCamera });
+      Object.assign(window, { __chessRealms: useGame, __chessRealmsSettings: useSettings, __chessRealmsUi: useUi, __chessRealmsCamera: useCamera, __chessRealmsFaded: fadedPieces });
     }
     setMounted(true);
   }, []);
