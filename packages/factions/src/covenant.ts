@@ -17,7 +17,7 @@ export const covenant: FactionManifest = {
   },
   stone: { roughness: 0.6, metalness: 0, trimMetalness: 0.55 },
   modelTint: { color: '#565061', strength: 0.92 },
-  territory: { lightTile: '#7c7684', darkTile: '#3b3742', glyph: 'moon', fog: '#5b6a8f' },
+  territory: { lightTile: '#968f9e', darkTile: '#5c5665', glyph: 'moon', fog: '#5b6a8f' },
   pieces: {
     k: { name: 'Eclipse King', height: 1.55, model: { kind: 'glb', url: '/assets/models/king.glb' }, variants: 1 },
     // Shared AI-generated models (ADR-022/023): decimated to budget, static (no rig or clips yet).

@@ -29,6 +29,7 @@
 
 ### 2026-11-19 — Session 3k: lighting per owner feedback
 - No awaken glow on the piece being played (ADR-025).
+- Even ambient lighting; turn light reduced to a gentle lift; Covenant tiles lightened (ADR-024 amendment 2).
 - Hover: a movable piece lifts off its square (pick-up) instead of the hover ring (ADR-026).
 - Removed the centre rune seam; symmetric neutral lighting; turn light is now a spotlight over the side to move's half (same colour for both), not a glow on the pieces. ADR-024 amended.
 

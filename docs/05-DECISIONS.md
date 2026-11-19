@@ -148,3 +148,4 @@ Add new entries at the bottom. Never delete entries; supersede them instead.
 ### ADR-026 — Hover picks the piece up instead of a ring (owner request)
 - **Date:** 2026-11-19 · **Status:** Accepted
 - **Decision:** The hover ring on the board is removed. Hovering a piece the player may move (their colour, their turn, not the AI's side, game running, not in review) lifts it 28 cm with a slight lean and sway, easing in and out (smoothstep, ~0.17 s). The cursor becomes a grab hand. The selection ring and the move and capture decals stay.
+- **Amendment 2 (2026-11-19):** owner found the waiting side's half too dark and asked for one even, ambient-style light. Now an ambient light (0.55) plus a brighter hemisphere light (1.3), an overhead key (1.6) and a soft fill. The turn light drops to a gentle 70 cd lift. Covenant tiles are lighter (`#968f9e` / `#5c5665`) but still clearly darker than the Dominion's.

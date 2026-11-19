@@ -115,11 +115,13 @@ export function GameScene({ attract = false }: { attract?: boolean }) {
       >
         <color attach="background" args={['#0f0d14']} />
         <fog attach="fog" args={['#0f0d14', 26, 62]} />
-        {/* Same light on both halves (owner request): warm key from the side (x), soft fill from the other side. */}
-        <hemisphereLight args={['#c4bcb0', '#1a1714', 0.6]} />
-        <directionalLight position={[9, 10, 0]} intensity={2.0} color="#ffe2bd" castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004}
+        {/* Same light on both halves (owner request): high overhead key (shadows fall short), soft fill. */}
+        {/* Even ambient light over the whole hall so neither army sits in shadow (owner request). */}
+        <ambientLight intensity={0.55} color="#fff4e6" />
+        <hemisphereLight args={['#f1e8da', '#4a4038', 1.3]} />
+        <directionalLight position={[3, 12, 1]} intensity={1.6} color="#ffe2bd" castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004}
           shadow-camera-left={-7} shadow-camera-right={7} shadow-camera-top={7} shadow-camera-bottom={-7} />
-        <directionalLight position={[-8, 7, 0]} intensity={0.7} color="#d8d2e6" />
+        <directionalLight position={[-6, 9, 0]} intensity={0.6} color="#fff4e6" />
         <TurnLight turn={turn} />
         <Hall lights={graphics !== 'low'} />
         <Board south={south} north={north} selected={selected} moves={moves} captures={captures} lastMove={lastMove} checkSq={checkSq}

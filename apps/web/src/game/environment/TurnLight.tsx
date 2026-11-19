@@ -10,7 +10,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { Object3D, type SpotLight } from 'three';
 import type { Color } from '@chess-realms/chess-core';
 
-const ON = 220; // candela; the key light stays the main source
+const ON = 70; // candela: a gentle lift; the even ambient + key light stay the main source
 const HEIGHT = 7;
 
 /** `turn`: colour to move (White's half is +z); null = both halves at rest. */
