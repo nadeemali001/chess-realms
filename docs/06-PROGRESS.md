@@ -27,6 +27,9 @@
 
 ## Session log (newest first)
 
+### 2026-11-19 — Session 3l: one board for both armies (ADR-027)
+- Owner asked for the same board for both teams. Both halves now use limestone with the Dominion tile colours; the rim channel and glyphs share one colour.
+
 ### 2026-11-19 — Session 3k: lighting per owner feedback
 - No awaken glow on the piece being played (ADR-025).
 - Even ambient lighting; turn light reduced to a gentle lift; Covenant tiles lightened (ADR-024 amendment 2).

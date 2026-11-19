@@ -2,7 +2,7 @@
 
 /**
  * Board Manager: the stone battlefield (04-ART-AUDIO §2).
- * Bevelled instanced tiles in two territories (ranks 1–4 = White's faction, 5–8 = Black's),
+ * Bevelled instanced tiles, one stone and palette for the whole board (owner request, ADR-027: the armies are told apart by their pieces),
  * a stepped dais with a rune channel and engraved glowing coordinates, and projected
  * highlight decals. Clicks are resolved on an invisible pick plane, so tile meshes stay non-interactive.
  */
@@ -63,7 +63,7 @@ export function Board(props: BoardProps) {
     <group>
       <Dais south={south} north={north} />
       <Territory faction={south} ranks={[1, 2, 3, 4]} kind="limestone" />
-      <Territory faction={north} ranks={[5, 6, 7, 8]} kind="basalt" />
+      <Territory faction={south} ranks={[5, 6, 7, 8]} kind="limestone" />
       <Coordinates flipped={labelsFlipped} />
       <Decals {...props} pal={pal} colorBlind={colorBlind} />
       {/* Pick plane: one raycast target for the whole grid. */}
@@ -153,7 +153,7 @@ function Dais({ south, north }: { south: FactionManifest; north: FactionManifest
   const rimMaps = useMemo(() => stoneMaps('basalt'), []);
   const step = useMemo(() => new RoundedBoxGeometry(10.4, 0.3, 10.4, 2, 0.08), []);
   const channel = useRef<MeshBasicMaterial>(null);
-  const channelTex = useMemo(() => gradientTexture(south.palette.rune, north.palette.rune), [south, north]);
+  const channelTex = useMemo(() => gradientTexture(south.palette.rune, south.palette.rune), [south]);
   useFrame(({ clock }) => {
     if (channel.current) channel.current.opacity = 0.45 + Math.sin(clock.elapsedTime * 1.2) * 0.15;
   });
@@ -177,7 +177,7 @@ function Dais({ south, north }: { south: FactionManifest; north: FactionManifest
         <meshBasicMaterial ref={channel} map={channelTex} transparent opacity={0.5} toneMapped={false} depthWrite={false} />
       </mesh>
       <Glyph kind={south.territory.glyph} color={south.palette.rune} z={4.38} />
-      <Glyph kind={north.territory.glyph} color={north.palette.rune} z={-4.38} />
+      <Glyph kind={north.territory.glyph} color={south.palette.rune} z={-4.38} />
     </group>
   );
 }
