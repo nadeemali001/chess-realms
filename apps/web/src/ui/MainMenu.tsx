@@ -47,7 +47,7 @@ export function MainMenu() {
         <button
           type="button"
           className="lc-link"
-          onClick={() => { useGame.getState().newGame(TIME_CONTROLS[0], KNIGHT_DEMO_FEN, 'Battle demo: take the c3 pawn with the b1 knight', 'w'); go('play'); }}
+          onClick={() => { useGame.getState().newGame(TIME_CONTROLS[0], KNIGHT_DEMO_FEN, 'Battle demo: take the c3 pawn with the b1 knight', 'w', null); go('play'); }}
         >
           Battle demo (Hoof Strike)
         </button>

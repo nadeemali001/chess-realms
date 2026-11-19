@@ -12,3 +12,4 @@ test-results/
 playwright-report/
 out/
 release/
+apps/web/public/engine/

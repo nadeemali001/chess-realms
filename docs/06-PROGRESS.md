@@ -4,12 +4,14 @@
 - **Product:** CHESS REALMS (ADR-010).
 - **Phase:** 1 built (steps 1–9); owner play-test still welcome. **Phase 2 code-side work started** (ADR-018): movement controller and GLB loader done; the Knight gate now only needs the models.
 - **Code:** see the session 2 log below. Highlights: `@chess-realms/*` scope, `packages/factions`, stone battlefield, labelled placeholder characters with an awaken shader, camera presets, full UI shell (ADR-014), save/continue, Electron desktop build (ADR-017).
-- **Tests:** 131 unit (chess-core 65, factions 12, animation 26, web 28) + 9 Playwright E2E, all green.
+- **Vs AI (ADR-021):** playable. Setup → Vs AI → level 1–8; the AI plays the other army with Stockfish 19 lite in a Web Worker. Verified in Chrome (E2E) and in the Electron shell (`app://`).
+- **Tests:** 144 unit (chess-core 65, factions 12, animation 26, web 41) + 10 Playwright E2E, all green.
 - **Desktop smoke test (2026-11-18, packaged app):** launches from `app://`, renders 3D (WebGL2), a 3D click-move plays e4, the save is written to `~/Library/Application Support/Chess Realms/save.json`, and kill -9 → relaunch → Continue restores the game.
 - **FPS (reference machine: Apple M4, packaged Electron app, 1440×868 window at 2× DPR, High preset, placeholders, idle board): 60.3 fps.** (Chrome measured 30 because of a browser frame cap, not the GPU.)
 
 ## Next steps
-1. **Owner:** Knight models for the Phase 2 gate. When ready, drop the `.glb` in and test with `?glb=n:/assets/<file>.glb`, or ask me to register it.
+1. **Owner:** play a few games vs AI at different levels and say which feel too easy or too hard (levels are one table in `game/ai/levels.ts`).
+1. **Owner:** Knight models for the Phase 2 gate (AI-generated, OQ-15). When ready, drop the `.glb` in and test with `?glb=n:/assets/<file>.glb`, or ask me to register it.
 2. **Owner play-test** of the desktop build (`apps/desktop/release/Chess-Realms-0.1.0-arm64.dmg`, or `pnpm --filter @chess-realms/desktop package`) and the browser build. Sign-off moves us to Phase 2.
 2. Owner, in parallel: generate the Knight rider + horse (`08-CHARACTER-SPEC.md` §4); decide OQ-15 before the Phase 2 Knight gate.
 3. Housekeeping awaiting the owner's OK: GitHub remote, CI (needs `playwright install chromium`), Git LFS (then CC0 stone PBR can replace the procedural textures, ADR-015).
@@ -24,6 +26,13 @@
 ---
 
 ## Session log (newest first)
+
+### 2026-11-19 — Session 3f: vs AI (Stockfish)
+- Owner: pull vs AI forward; no budget for a 3D artist, so all models are AI-generated (OQ-14, OQ-15 resolved).
+- Stockfish 19 lite single-threaded in a Web Worker (`game/ai/engine.ts`), 8 levels with Skill Level, search caps and injected mistakes (`game/ai/levels.ts`), and a driver that waits for performances, battles and menus (`game/ai/aiPlayer.ts`).
+- Store: `ai` opponent, `engineMove`, two-ply undo, the AI declines draws, no auto-turn, opponent saved and kept on Restart. Setup dialog: Vs AI + level picker.
+- chess-core `PlayedMove.promotion`; Electron `app://` serves `.wasm` as `application/wasm`.
+- Tests: +9 level tests, +4 store tests, +1 E2E (real engine replies, Undo takes back both moves). Electron smoke test: the engine answered 1.e4 with c5 over `app://`.
 
 ### 2026-11-19 — Session 3e: camera occlusion
 - Battle camera occlusion: bystanders standing between the camera and the fight fade to 20 % over 0.2 s and return afterwards. Pure cylinder-vs-view test in `packages/animation/src/occlusion.ts`; fade via `setGroupOpacity` (works for placeholders and GLBs).

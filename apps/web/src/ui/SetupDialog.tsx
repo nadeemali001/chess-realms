@@ -1,8 +1,10 @@
 'use client';
 
-/** Play Game → setup: mode, your faction (bottom of the screen in hot-seat), time control. */
+/** Play Game → setup: mode (hot-seat or vs AI + level), your faction (bottom of the screen), time control. */
 import { useState } from 'react';
+import { other } from '@chess-realms/chess-core';
 import { FACTIONS, FACTION_IDS, type FactionId } from '@chess-realms/factions';
+import { AI_LEVELS } from '@/game/ai/levels';
 import { TIME_CONTROLS, useGame } from '@/game/state/gameStore';
 import { colorOfFaction, useSettings } from '@/game/state/settingsStore';
 import { useCamera } from '@/game/camera/cameraStore';
@@ -16,11 +18,13 @@ export function SetupDialog() {
   const mapping = useSettings((s) => s.factionMapping);
   const [faction, setFaction] = useState<FactionId>(useSettings.getState().homeFaction);
   const [tc, setTc] = useState(useGame.getState().tc.id);
+  const [vsAi, setVsAi] = useState(useGame.getState().ai !== null);
+  const [level, setLevel] = useState(useGame.getState().ai?.level ?? 3);
 
   const start = () => {
     useSettings.getState().set('homeFaction', faction);
     const bottom = colorOfFaction(faction, mapping);
-    useGame.getState().newGame(TIME_CONTROLS.find((t) => t.id === tc), undefined, undefined, bottom);
+    useGame.getState().newGame(TIME_CONTROLS.find((t) => t.id === tc), undefined, undefined, bottom, vsAi ? { level, color: other(bottom) } : null);
     useCamera.getState().setPreset(bottom === 'b' ? 'black' : 'white');
     go('play');
   };
@@ -29,8 +33,16 @@ export function SetupDialog() {
     <Dialog title="New battle" onCancel={close} wide>
       <fieldset className="lc-field">
         <legend>Mode</legend>
-        <label><input type="radio" name="mode" defaultChecked /> Hot-seat (two players, one screen)</label>
-        <label className="muted"><input type="radio" name="mode" disabled /> Vs AI · coming in a later phase</label>
+        <label><input type="radio" name="mode" checked={!vsAi} onChange={() => setVsAi(false)} /> Hot-seat (two players, one screen)</label>
+        <label><input type="radio" name="mode" checked={vsAi} onChange={() => setVsAi(true)} /> Vs AI (you command your army, the AI the other)</label>
+        {vsAi && (
+          <label>
+            AI level
+            <select aria-label="AI level" value={level} onChange={(e) => setLevel(Number(e.target.value))}>
+              {AI_LEVELS.map((l) => <option key={l.level} value={l.level}>{l.level} · {l.label}</option>)}
+            </select>
+          </label>
+        )}
       </fieldset>
       <fieldset className="lc-field">
         <legend>Your army (shown at the bottom)</legend>

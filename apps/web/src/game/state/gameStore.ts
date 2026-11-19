@@ -24,6 +24,9 @@ export const TIME_CONTROLS: TimeControl[] = [
 /** Start position with a black pawn dropped on c3, so Nb1xc3 shows the Hoof Strike. */
 export const KNIGHT_DEMO_FEN = 'rnbqkbnr/pp1ppppp/8/8/8/2p5/PP1PPPPP/RNBQKBNR w KQkq - 0 1';
 
+/** Vs AI opponent (ADR-021): which colour the AI plays and at which level (1–8). */
+export interface AiSetup { level: number; color: Color }
+
 export interface GameStore {
   game: ChessGame;
   /** Bumped on every game change so components re-read derived data from `game`. */
@@ -45,15 +48,25 @@ export interface GameStore {
   note: string | null;
   /** Last refused click (illegal target / enemy piece): presentation shows a soft "denied" cue (03 §4). */
   denied: { square: Square; seq: number } | null;
+  /** Vs AI opponent; null = hot-seat. */
+  ai: AiSetup | null;
+  /** The AI is choosing a move (set by the AI player). */
+  thinking: boolean;
 
-  /** `bottom` defaults to the colour of the player's home faction (Select Faction). */
-  newGame: (tc?: TimeControl, fen?: string, note?: string, bottom?: Color) => void;
+  /**
+   * `bottom` defaults to the colour of the player's home faction (Select Faction).
+   * `ai`: the opponent for the new game; undefined keeps the current one (Restart / Rematch), null = hot-seat.
+   */
+  newGame: (tc?: TimeControl, fen?: string, note?: string, bottom?: Color, ai?: AiSetup | null) => void;
   clickSquare: (sq: Square) => void;
   select: (sq: Square) => void;
   deny: (sq: Square) => void;
   /** Skip running movement performances (Space). */
   skipMotion: () => void;
   attempt: (from: Square, to: Square) => boolean;
+  /** The AI's move (vs AI only). Returns false if the position can't take it right now. */
+  engineMove: (from: Square, to: Square, promotion?: PromotionPiece) => boolean;
+  setThinking: (on: boolean) => void;
   promote: (piece: PromotionPiece | null) => void;
   undo: () => void;
   resign: () => void;
@@ -86,9 +99,15 @@ let lastTick = 0;
 export const useGame = create<GameStore>((set, get) => {
   const initial = freshGame();
 
-  function canAct() {
+  /** The board is idle: no result, no review, no promotion choice, no performance running. */
+  function idle() {
     const s = get();
     return !s.over && s.viewPly === null && !s.pendingPromotion && !finisherBusy() && !motionBusy();
+  }
+  /** A human may move: the board is idle and it isn't the AI's turn. */
+  function canAct() {
+    const s = get();
+    return idle() && !(s.ai && s.game.turn === s.ai.color);
   }
 
   function commit(from: Square, to: Square, promotion?: PromotionPiece): boolean {
@@ -152,8 +171,10 @@ export const useGame = create<GameStore>((set, get) => {
     webgl: true,
     note: null,
     denied: null,
+    ai: null,
+    thinking: false,
 
-    newGame: (tc, fen, note, bottom) => {
+    newGame: (tc, fen, note, bottom, ai) => {
       useFinisher.getState().finish();
       const g = freshGame(fen);
       const t = tc ?? get().tc;
@@ -161,7 +182,8 @@ export const useGame = create<GameStore>((set, get) => {
       set((s) => ({
         game: g, pieces: piecesFromBoard(g.board()), selected: null, pendingPromotion: null, drawOfferBy: null,
         over: null, showOver: false, tc: t, clocks: t.initialMs ? { w: t.initialMs, b: t.initialMs } : null,
-        viewPly: null, note: note ?? null, rev: s.rev + 1,
+        viewPly: null, note: note ?? null, rev: s.rev + 1, thinking: false,
+        ai: ai === undefined ? s.ai : ai,
         flipped: (bottom ?? colorOfFaction(useSettings.getState().homeFaction)) === 'b',
       }));
     },
@@ -202,6 +224,14 @@ export const useGame = create<GameStore>((set, get) => {
       return commit(from, to);
     },
 
+    engineMove: (from, to, promotion) => {
+      const s = get();
+      if (!s.ai || s.game.turn !== s.ai.color || !idle()) return false;
+      return commit(from, to, promotion);
+    },
+
+    setThinking: (on) => { if (get().thinking !== on) set({ thinking: on }); },
+
     promote: (piece) => {
       const p = get().pendingPromotion;
       if (!p) return;
@@ -214,6 +244,8 @@ export const useGame = create<GameStore>((set, get) => {
       useFinisher.getState().finish();
       const s = get();
       if (!s.game.undo()) return;
+      // Vs AI: take back the AI's reply too, so it's the player's move again.
+      if (s.ai && s.game.turn === s.ai.color && s.game.history.length > 0) s.game.undo();
       lastTick = performance.now();
       set({
         pieces: piecesFromBoard(s.game.board()), over: s.game.result, showOver: false, selected: null,
@@ -222,7 +254,13 @@ export const useGame = create<GameStore>((set, get) => {
     },
 
     resign: () => { const s = get(); if (!s.over) endWith(s.game.resign(s.game.turn)); },
-    offerDraw: () => { const s = get(); if (!s.over) set({ drawOfferBy: s.game.turn }); },
+    offerDraw: () => {
+      const s = get();
+      if (s.over) return;
+      // The AI plays on: it declines every offer (it could weigh its evaluation later).
+      if (s.ai) { set({ note: `${sideName(s.ai.color)} declines the draw` }); return; }
+      set({ drawOfferBy: s.game.turn });
+    },
     answerDraw: (accept) => {
       if (accept) endWith(get().game.agreeDraw());
       set({ drawOfferBy: null });
@@ -260,7 +298,7 @@ export const useGame = create<GameStore>((set, get) => {
       set((s) => ({
         game: g, pieces: piecesFromBoard(g.board()), selected: null, pendingPromotion: null, drawOfferBy: null,
         over: g.result, showOver: !!g.result, tc, clocks: tc.initialMs ? (data.clocks ?? { w: tc.initialMs, b: tc.initialMs }) : null,
-        viewPly: null, note: null, flipped: data.flipped, rev: s.rev + 1,
+        viewPly: null, note: null, flipped: data.flipped, rev: s.rev + 1, ai: data.ai ?? null, thinking: false,
       }));
       return true;
     },
@@ -270,6 +308,7 @@ export const useGame = create<GameStore>((set, get) => {
       return {
         version: 1, pgn: s.game.pgn(), timeControl: s.tc.id, clocks: s.clocks,
         factionMapping: useSettings.getState().factionMapping, flipped: s.flipped, savedAt: new Date().toISOString(),
+        ...(s.ai ? { ai: s.ai } : {}),
       };
     },
     dismissOver: () => set({ showOver: false }),
@@ -280,8 +319,8 @@ export const useGame = create<GameStore>((set, get) => {
 export const uses3d = (webgl: boolean) => webgl && !useSettings.getState().board2d;
 
 /** Which side faces the viewer: true when Black is at the bottom (auto-turn follows the side to move). */
-export const blackAtBottom = (s: Pick<GameStore, 'flipped' | 'game'>, autoTurn = useSettings.getState().autoTurn) =>
-  s.flipped !== (autoTurn && s.game.turn === 'b');
+export const blackAtBottom = (s: Pick<GameStore, 'flipped' | 'game' | 'ai'>, autoTurn = useSettings.getState().autoTurn) =>
+  s.ai ? s.flipped : s.flipped !== (autoTurn && s.game.turn === 'b'); // vs AI: the player's army stays at the bottom
 
 /** Reactive version of blackAtBottom (re-renders on game and settings changes). */
 export function useBlackAtBottom(): boolean {
@@ -303,7 +342,9 @@ export function statusText(s: GameStore): string {
     return `Reviewing ${at} · click the last move to return`;
   }
   if (s.note) return s.note;
-  return `${sideName(s.game.turn)} to move${s.game.inCheck ? ' · check!' : ''}`;
+  const check = s.game.inCheck ? ' · check!' : '';
+  if (s.ai) return s.game.turn === s.ai.color ? `${sideName(s.ai.color)} is thinking…${check}` : `Your move${check}`;
+  return `${sideName(s.game.turn)} to move${check}`;
 }
 
 /**

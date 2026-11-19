@@ -33,7 +33,10 @@ function serveExport() {
       if (!path.extname(rel)) file = path.join(WEB_ROOT, 'index.html');
     }
     try {
-      return await net.fetch(pathToFileURL(file).toString());
+      const res = await net.fetch(pathToFileURL(file).toString());
+      // Stockfish (ADR-021) streams its .wasm, which needs the exact MIME type; don't rely on file:// sniffing.
+      if (file.endsWith('.wasm')) return new Response(res.body, { status: res.status, headers: { 'Content-Type': 'application/wasm' } });
+      return res;
     } catch {
       return new Response('Not found', { status: 404 });
     }

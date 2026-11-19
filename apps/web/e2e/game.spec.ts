@@ -123,3 +123,20 @@ test('3D: a bystander between the battle camera and the fight fades, then return
   await expect.poll(() => page.evaluate(() => (window as any).__chessRealmsFaded.size), { timeout: 8000 }).toBeGreaterThan(0);
   await expect.poll(() => page.evaluate(() => (window as any).__chessRealmsFaded.size), { timeout: 15000 }).toBe(0);
 });
+
+test('vs AI: Stockfish answers the player move, and Undo takes both back', async ({ page }) => {
+  const aiWarnings: string[] = [];
+  page.on('console', (m) => { if (m.text().includes('[ai]')) aiWarnings.push(m.text()); });
+  await freshStart(page);
+  await page.getByRole('button', { name: 'Play Game' }).click();
+  const setup = page.getByRole('dialog', { name: 'New battle' });
+  await setup.getByRole('radio', { name: /Vs AI/ }).check();
+  await setup.getByLabel('AI level').selectOption('8');
+  await page.getByRole('button', { name: 'Begin battle' }).click();
+  await play(page, 'e2e4');
+  await expect.poll(() => page.evaluate(() => (window as any).__chessRealms.getState().game.history.length), { timeout: 20000 }).toBe(2);
+  expect(aiWarnings).toEqual([]);
+  expect(await page.evaluate(() => (window as any).__chessRealms.getState().ai)).toEqual({ level: 8, color: 'b' });
+  await page.evaluate(() => (window as any).__chessRealms.getState().undo());
+  expect(await page.evaluate(() => (window as any).__chessRealms.getState().game.history.length)).toBe(0);
+});

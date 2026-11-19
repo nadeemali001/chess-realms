@@ -23,6 +23,7 @@ import { SettingsPanel } from './SettingsPanel';
 import { SetupDialog } from './SetupDialog';
 import { useUi } from './uiStore';
 import { fadedPieces } from '@/game/characters/CharacterManager';
+import { startAiPlayer } from '@/game/ai/aiPlayer';
 
 function hasWebGL() {
   try {
@@ -63,6 +64,7 @@ function Shell() {
 
   useClockTicker(clockRunning);
   useEffect(() => (playing ? startAutosave() : undefined), [playing]);
+  useEffect(() => (playing ? startAiPlayer() : undefined), [playing]);
 
   // Esc opens/closes the pause menu during play (a running battle takes Esc as Skip first).
   useEffect(() => {

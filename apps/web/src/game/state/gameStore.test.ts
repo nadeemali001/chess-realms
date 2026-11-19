@@ -11,7 +11,7 @@ beforeEach(() => {
   useSettings.getState().reset();
   useSettings.getState().set('battleLength', 'off'); // no finisher blocking input in unit tests
   g().setWebgl(false); // no 3D movement performances either (tests that need them turn it back on)
-  g().newGame(TIME_CONTROLS[0], undefined, undefined, 'w');
+  g().newGame(TIME_CONTROLS[0], undefined, undefined, 'w', null);
 });
 
 describe('moves', () => {
@@ -232,5 +232,42 @@ describe('orientation', () => {
     g().attempt('e2', 'e4');
     expect(blackAtBottom(g(), false)).toBe(false);
     expect(blackAtBottom(g(), true)).toBe(true);
+  });
+});
+
+describe('vs AI', () => {
+  beforeEach(() => g().newGame(TIME_CONTROLS[0], undefined, undefined, 'w', { level: 3, color: 'b' }));
+
+  it('blocks human input on the AI turn and takes the engine move', () => {
+    expect(g().attempt('e2', 'e4')).toBe(true);
+    expect(g().attempt('e7', 'e5')).toBe(false); // the AI's pieces aren't the player's to move
+    expect(g().engineMove('e7', 'e5')).toBe(true);
+    expect(g().engineMove('d2', 'd4')).toBe(false); // not the AI's turn
+    expect(g().game.history).toEqual(['e4', 'e5']);
+  });
+
+  it('undo takes back the AI reply too', () => {
+    g().attempt('e2', 'e4');
+    g().engineMove('e7', 'e5');
+    g().undo();
+    expect(g().game.history).toEqual([]);
+    expect(g().game.turn).toBe('w');
+  });
+
+  it('keeps the opponent on Restart, drops it for hot-seat, and saves it', () => {
+    g().newGame();
+    expect(g().ai).toEqual({ level: 3, color: 'b' });
+    expect(g().snapshot().ai).toEqual({ level: 3, color: 'b' });
+    g().newGame(undefined, undefined, undefined, 'w', null);
+    expect(g().ai).toBeNull();
+    expect(g().snapshot().ai).toBeUndefined();
+  });
+
+  it('declines draw offers and keeps the player side at the bottom', () => {
+    g().offerDraw();
+    expect(g().drawOfferBy).toBeNull();
+    expect(g().note).toMatch(/declines/);
+    g().attempt('e2', 'e4');
+    expect(blackAtBottom(g(), true)).toBe(false); // no auto-turn to the AI side
   });
 });

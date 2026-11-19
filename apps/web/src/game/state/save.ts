@@ -14,6 +14,8 @@ export interface SaveData {
   factionMapping: FactionMapping;
   flipped: boolean;
   savedAt: string;
+  /** Vs AI opponent (absent for hot-seat). */
+  ai?: { level: number; color: Color };
 }
 
 const KEY = 'chess-realms:save';

@@ -57,6 +57,7 @@ export interface PlayedMove {
   from: Square;
   to: Square;
   captured?: PieceType;
+  promotion?: PromotionPiece;
   /** FEN after this move. */
   fen: string;
 }
@@ -109,7 +110,8 @@ export class ChessGame {
   /** Verbose move list with the position after each move. */
   moves(): PlayedMove[] {
     return this.chess.history({ verbose: true }).map((m, i) => ({
-      ply: i + 1, color: m.color, san: m.san, from: m.from, to: m.to, captured: m.captured, fen: m.after,
+      ply: i + 1, color: m.color, san: m.san, from: m.from, to: m.to, captured: m.captured,
+      ...(m.promotion ? { promotion: m.promotion as PromotionPiece } : {}), fen: m.after,
     }));
   }
 

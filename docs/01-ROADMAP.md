@@ -57,7 +57,7 @@ Remaining (detailed in `12-PHASE1-PLAN.md`):
 - [ ] UI polish (carved-stone theme, fonts, crests), accessibility (colour-blind mode, 2D board)
 
 ## Phase 5 — Final Game ⬜
-- [ ] Vs AI (Stockfish WASM, 8 levels); can move earlier (OQ-14)
+- [x] Vs AI (Stockfish WASM, 8 levels): pulled forward and built in Phase 2 (ADR-021); tune levels after play-testing
 - [ ] Performance optimisation and graphics presets
 - [ ] Full settings; credits generated from `assets/LICENSES.md`
 - [ ] Test pass (rules, UI, packaged builds on Windows/macOS/Linux)

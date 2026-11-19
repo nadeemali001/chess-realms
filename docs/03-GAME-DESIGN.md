@@ -48,7 +48,7 @@ Combat is **presentation only**: the outcome is already decided by chess-core, a
 | Mode | Release | Notes |
 |---|---|---|
 | Local 2-player (hot-seat) | 1.0 | Optional camera auto-turn to the side to move |
-| Vs AI | 1.0 | Stockfish WASM in a worker, 8 levels (ADR-005) |
+| Vs AI | 1.0 | Stockfish WASM in a worker, 8 levels (ADR-005, ADR-021): Novice, Apprentice, Squire, Knight-errant, Captain, Champion, Warlord, Sovereign |
 | Continue | 1.0 | Autosave after every move (PGN + settings); Continue resumes the last unfinished game |
 | Online | Post-1.0 | Same events over the network; the server runs chess-core |
 
