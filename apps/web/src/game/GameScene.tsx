@@ -118,7 +118,7 @@ export function GameScene({ attract = false }: { attract?: boolean }) {
         <pointLight position={[-6, 4, -6]} intensity={18} color={north.palette.rune} />
         <Board south={south} north={north} selected={selected} moves={moves} captures={captures} lastMove={lastMove} checkSq={checkSq}
           labelsFlipped={fromBlack} colorBlind={colorBlind} onSquare={clickSquare} denied={denied} />
-        <Characters pieces={shown} selected={selected} dragRef={dragRef} onPointerDown={startDrag} onClick={clickSquare} />
+        <Characters pieces={shown} selected={selected} dragRef={dragRef} onPointerDown={startDrag} onClick={clickSquare} checkSq={checkSq} />
         {dragging && (
           <mesh position={[0, 0.05, 0]} rotation-x={-Math.PI / 2} onPointerMove={dragMove} onPointerUp={endDrag}>
             <planeGeometry args={[40, 40]} />

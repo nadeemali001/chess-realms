@@ -26,6 +26,10 @@
 
 ## Session log (newest first)
 
+### 2026-11-19 — Session 3d: awaken polish
+- Glowing cracks now spread outward from the chest as a statue awakens (09 §4).
+- Check reaction: a king in check stirs half-awake and looks around until the threat is resolved (08 §2).
+
 ### 2026-11-19 — Session 3c: GLB loader (ADR-020)
 - Manifest GLBs load with normalisation (height, feet, centring), the awaken shader patch, clip playback by motion state with fallbacks and cross-fades, a mixer that runs only while awake, and a placeholder fallback on load or failure.
 - Dev fixture `test-statue.glb` (generated) and the `?glb=` override; verified in the browser: pawns from the GLB, rooks pointed at a missing file fell back cleanly.

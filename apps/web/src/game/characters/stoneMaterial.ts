@@ -45,6 +45,9 @@ ${cracks ? `{
   vec3 p = vCrObj * 7.0;
   float n = sin(p.x * 2.3 + sin(p.y * 1.7) * 2.0) * sin(p.y * 1.9 + sin(p.z * 2.1) * 2.0) * sin(p.z * 2.5 + p.x * 0.7);
   float crack = smoothstep(0.05, 0.0, abs(n));
+  // Awakening spreads the glowing cracks outward from the chest (09 §4).
+  float reach = uAwaken * 1.8 - length(vCrObj - vec3(0.0, 0.9, 0.0));
+  crack *= smoothstep(0.0, 0.15, reach);
   totalEmissiveRadiance += uRuneColor * (crack * 2.2 + 0.06) * uAwaken;
 }` : 'totalEmissiveRadiance += uRuneColor * 0.15 * uAwaken;'}`,
       );

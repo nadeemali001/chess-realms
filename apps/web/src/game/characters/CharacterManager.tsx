@@ -33,8 +33,10 @@ export type Drag = { id: string; from: Square; point: Vector3; moved: boolean };
 export function Characters(props: {
   pieces: LivePiece[]; selected: Square | null; dragRef: RefObject<Drag | null>;
   onPointerDown: (p: LivePiece, e: ThreeEvent<PointerEvent>) => void; onClick: (sq: Square) => void;
+  /** Square of the king in check (it looks around warily, 08 §2). */
+  checkSq?: Square | null;
 }) {
-  const { pieces, selected, dragRef, onPointerDown, onClick } = props;
+  const { pieces, selected, dragRef, onPointerDown, onClick, checkSq } = props;
   return (
     <>
       {pieces.map((p) => (
@@ -42,6 +44,7 @@ export function Characters(props: {
           key={p.id}
           piece={p}
           selected={p.square === selected && !p.dying}
+          inCheck={p.type === 'k' && p.square === checkSq}
           dragRef={dragRef}
           onPointerDown={(e) => onPointerDown(p, e)}
           onClick={() => onClick(p.square)}
@@ -52,10 +55,10 @@ export function Characters(props: {
 }
 
 function PieceMesh(props: {
-  piece: LivePiece; selected: boolean; dragRef: RefObject<Drag | null>;
+  piece: LivePiece; selected: boolean; dragRef: RefObject<Drag | null>; inCheck?: boolean;
   onPointerDown: (e: ThreeEvent<PointerEvent>) => void; onClick: () => void;
 }) {
-  const { piece, selected, dragRef, onPointerDown, onClick } = props;
+  const { piece, selected, dragRef, inCheck, onPointerDown, onClick } = props;
   const ref = useRef<Group>(null);
   const rest = restYaw(piece.color);
   const faction = useFaction(piece.color);
@@ -99,6 +102,11 @@ function PieceMesh(props: {
 
     // Material: plan awaken while performing, battles fully awake, selection flickers (09 §4).
     let target = inFinisher || dragging ? 1 : planAwaken;
+    const resting = !sample || sample.done;
+    if (inCheck && resting) {
+      target = Math.max(target, 0.45); // stirs awake under threat
+      yaw = rest + Math.sin(clock.elapsedTime * 1.3) * 0.45 * Math.min(1, awaken.current * 2); // looks around
+    }
     if (selected && !dragging) target = 0.55 + 0.25 * Math.sin(clock.elapsedTime * 9) * Math.sin(clock.elapsedTime * 3.7);
     const rate = target > awaken.current ? 1 / 0.6 : 1 / 0.5;
     const step = sample && !sample.done ? 1 : rate * dt * (selected ? 4 : 1); // performances set awaken exactly
