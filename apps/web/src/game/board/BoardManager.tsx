@@ -2,8 +2,8 @@
 
 /**
  * Board Manager: the stone battlefield (04-ART-AUDIO §2).
- * Bevelled instanced tiles in two territories (ranks 1–4 = White's faction, 5–8 = Black's), a rune seam
- * on the centre line, a stepped dais with a rune channel and engraved glowing coordinates, and projected
+ * Bevelled instanced tiles in two territories (ranks 1–4 = White's faction, 5–8 = Black's),
+ * a stepped dais with a rune channel and engraved glowing coordinates, and projected
  * highlight decals. Clicks are resolved on an invisible pick plane, so tile meshes stay non-interactive.
  */
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
@@ -65,7 +65,6 @@ export function Board(props: BoardProps) {
       <Dais south={south} north={north} />
       <Territory faction={south} ranks={[1, 2, 3, 4]} kind="limestone" />
       <Territory faction={north} ranks={[5, 6, 7, 8]} kind="basalt" />
-      <RuneSeam south={south} north={north} />
       <Coordinates flipped={labelsFlipped} />
       <Decals {...props} hover={hover} pal={pal} colorBlind={colorBlind} />
       {/* Pick plane: one raycast target for the whole grid. */}
@@ -230,47 +229,6 @@ function Glyph({ kind, color, z }: { kind: 'sun' | 'moon'; color: string; z: num
     <mesh position={[0, RIM_TOP + 0.003, z]} rotation={[-Math.PI / 2, 0, z < 0 ? Math.PI : 0]}>
       <planeGeometry args={[0.48, 0.48]} />
       <meshBasicMaterial map={tex} color={color} transparent opacity={0.55} toneMapped={false} depthWrite={false} />
-    </mesh>
-  );
-}
-
-// ---------- rune seam ----------
-
-/** Cracked rune seam along the centre line, blending both factions' rune colours; pulses slowly. */
-function RuneSeam({ south, north }: { south: FactionManifest; north: FactionManifest }) {
-  const mat = useRef<MeshBasicMaterial>(null);
-  const tex = useMemo(() => {
-    const c = document.createElement('canvas');
-    c.width = 1024; c.height = 32;
-    const ctx = c.getContext('2d')!;
-    const g = ctx.createLinearGradient(0, 0, 0, 32);
-    g.addColorStop(0, north.palette.rune); g.addColorStop(1, south.palette.rune);
-    ctx.strokeStyle = g;
-    ctx.lineCap = 'round';
-    // Jagged crack: random walk around the centre, with a few short branches.
-    let y = 16;
-    ctx.lineWidth = 2.5;
-    ctx.beginPath(); ctx.moveTo(0, y);
-    for (let x = 0; x <= 1024; x += 8) {
-      const n = Math.sin(x * 0.05) * 3 + Math.sin(x * 0.13 + 1.7) * 2 + Math.sin(x * 0.31) * 1.2;
-      y = 16 + n;
-      ctx.lineTo(x, y);
-      if (x % 96 === 40) {
-        ctx.moveTo(x, y); ctx.lineTo(x + 10, y + (x % 192 ? 9 : -9)); ctx.moveTo(x, y);
-      }
-    }
-    ctx.stroke();
-    const t = new CanvasTexture(c);
-    t.colorSpace = SRGBColorSpace;
-    return t;
-  }, [south, north]);
-  useFrame(({ clock }) => {
-    if (mat.current) mat.current.opacity = 0.65 + Math.sin(clock.elapsedTime * 0.9) * 0.25;
-  });
-  return (
-    <mesh position={[0, 0.004, 0]} rotation-x={-Math.PI / 2}>
-      <planeGeometry args={[8, 0.25]} />
-      <meshBasicMaterial ref={mat} map={tex} transparent toneMapped={false} depthWrite={false} blending={2} />
     </mesh>
   );
 }

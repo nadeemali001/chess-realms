@@ -12,8 +12,6 @@ export interface AwakenUniforms {
   uAwaken: { value: number }; uRuneColor: { value: Color };
   /** Faction recolour for GLB models (ADR-023). */
   uTint: { value: Color }; uTintStrength: { value: number };
-  /** Rim glow for the side to move (0..1). */
-  uHighlight: { value: number };
 }
 
 export interface CharacterMaterials {
@@ -37,12 +35,11 @@ export function patchLivingStone<M extends MeshStandardMaterial>(m: M, u: Awaken
     shader.uniforms.uRuneColor = u.uRuneColor;
     shader.uniforms.uTint = u.uTint;
     shader.uniforms.uTintStrength = u.uTintStrength;
-    shader.uniforms.uHighlight = u.uHighlight;
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vCrObj;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvCrObj = position;');
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vCrObj;\nuniform float uAwaken;\nuniform vec3 uRuneColor;\nuniform vec3 uTint;\nuniform float uTintStrength;\nuniform float uHighlight;')
+      .replace('#include <common>', '#include <common>\nvarying vec3 vCrObj;\nuniform float uAwaken;\nuniform vec3 uRuneColor;\nuniform vec3 uTint;\nuniform float uTintStrength;')
       .replace(
         '#include <map_fragment>',
         // One shared model, two factions: keep the texture's light and shade, swap its colour (ADR-023).
@@ -55,8 +52,6 @@ export function patchLivingStone<M extends MeshStandardMaterial>(m: M, u: Awaken
       .replace(
         '#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>
-// Side to move: a soft rim of rune light around the silhouette (owner request).
-totalEmissiveRadiance += uRuneColor * pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 3.5) * uHighlight;
 ${cracks ? `{
   vec3 p = vCrObj * 7.0;
   float n = sin(p.x * 2.3 + sin(p.y * 1.7) * 2.0) * sin(p.y * 1.9 + sin(p.z * 2.1) * 2.0) * sin(p.z * 2.5 + p.x * 0.7);
@@ -77,7 +72,6 @@ export function characterMaterials(f: FactionManifest): CharacterMaterials {
   const uniforms: AwakenUniforms = {
     uAwaken: { value: 0 }, uRuneColor: { value: new Color(f.palette.rune) },
     uTint: { value: new Color(f.modelTint.color) }, uTintStrength: { value: f.modelTint.strength },
-    uHighlight: { value: 0 },
   };
   const maps = stoneMaps(f.emblem === 'sun' ? 'limestone' : 'basalt');
   const glow = new MeshBasicMaterial({ color: f.palette.rune, toneMapped: false });

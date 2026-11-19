@@ -27,6 +27,9 @@
 
 ## Session log (newest first)
 
+### 2026-11-19 — Session 3k: lighting per owner feedback
+- Removed the centre rune seam; symmetric neutral lighting; turn light is now a spotlight over the side to move's half (same colour for both), not a glow on the pieces. ADR-024 amended.
+
 ### 2026-11-19 — Session 3j: ancient hall + turn glow (ADR-024)
 - Owner: the board should stand in a room with ancient walls, and the side to move should be lit.
 - Hall: flagstone floor, ashlar walls with pilasters, flickering wall torches; fog pushed back. Turn glow: rim light in the faction rune colour on the side to move.
