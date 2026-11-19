@@ -2,14 +2,15 @@
 
 ## Current state
 - **Product:** CHESS REALMS (ADR-010).
-- **Phase:** 1 built (steps 1–9); owner play-test still welcome. **Phase 2 code-side work started** (ADR-018): movement controller done; GLB loader next.
+- **Phase:** 1 built (steps 1–9); owner play-test still welcome. **Phase 2 code-side work started** (ADR-018): movement controller and GLB loader done; the Knight gate now only needs the models.
 - **Code:** see the session 2 log below. Highlights: `@chess-realms/*` scope, `packages/factions`, stone battlefield, labelled placeholder characters with an awaken shader, camera presets, full UI shell (ADR-014), save/continue, Electron desktop build (ADR-017).
-- **Tests:** 123 unit (chess-core 65, factions 12, animation 20, web 26) + 8 Playwright E2E, all green.
+- **Tests:** 125 unit (chess-core 65, factions 12, animation 20, web 28) + 8 Playwright E2E, all green.
 - **Desktop smoke test (2026-11-18, packaged app):** launches from `app://`, renders 3D (WebGL2), a 3D click-move plays e4, the save is written to `~/Library/Application Support/Chess Realms/save.json`, and kill -9 → relaunch → Continue restores the game.
 - **FPS (reference machine: Apple M4, packaged Electron app, 1440×868 window at 2× DPR, High preset, placeholders, idle board): 60.3 fps.** (Chrome measured 30 because of a browser frame cap, not the GPU.)
 
 ## Next steps
-1. **Owner play-test** of the desktop build (`apps/desktop/release/Chess-Realms-0.1.0-arm64.dmg`, or `pnpm --filter @chess-realms/desktop package`) and the browser build. Sign-off moves us to Phase 2.
+1. **Owner:** Knight models for the Phase 2 gate. When ready, drop the `.glb` in and test with `?glb=n:/assets/<file>.glb`, or ask me to register it.
+2. **Owner play-test** of the desktop build (`apps/desktop/release/Chess-Realms-0.1.0-arm64.dmg`, or `pnpm --filter @chess-realms/desktop package`) and the browser build. Sign-off moves us to Phase 2.
 2. Owner, in parallel: generate the Knight rider + horse (`08-CHARACTER-SPEC.md` §4); decide OQ-15 before the Phase 2 Knight gate.
 3. Housekeeping awaiting the owner's OK: GitHub remote, CI (needs `playwright install chromium`), Git LFS (then CC0 stone PBR can replace the procedural textures, ADR-015).
 
@@ -24,6 +25,10 @@
 ---
 
 ## Session log (newest first)
+
+### 2026-11-19 — Session 3c: GLB loader (ADR-020)
+- Manifest GLBs load with normalisation (height, feet, centring), the awaken shader patch, clip playback by motion state with fallbacks and cross-fades, a mixer that runs only while awake, and a placeholder fallback on load or failure.
+- Dev fixture `test-statue.glb` (generated) and the `?glb=` override; verified in the browser: pawns from the GLB, rooks pointed at a missing file fell back cleanly.
 
 ### 2026-11-19 — Session 3b: Phase 2 movement controller (ADR-018, ADR-019)
 - Owner chose to start Phase 2 code before the play-test.

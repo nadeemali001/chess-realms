@@ -109,3 +109,9 @@ Add new entries at the bottom. Never delete entries; supersede them instead.
 - **Date:** 2026-11-19 · **Status:** Accepted
 - **Decision:** `packages/animation/src/motion.ts` turns a move into a `MovePlan` covering the path (a knight's L), gait, jump apex, phase times and speed profile. `sampleMove(plan, ms)` returns position, yaw, state and awaken. `applyEvents` attaches a plan to every moved piece (castling: king and rook together). The Character Manager only samples it. Input waits until arrival; Space or a drag-drop skips. The 2D board never animates.
 - **Consequences:** Clips (Phase 2 models) plug in by mapping `MotionState` to clip names; distance travelled drives gait phase, so feet don't slide. Battles still use the Phase 0 finisher poses until Phase 3.
+
+### ADR-020 — GLB loading: normalise, patch, fall back
+- **Date:** 2026-11-19 · **Status:** Accepted
+- **Decision:** `game/characters/GlbBody.tsx` loads a manifest `glb` entry with drei `useGLTF` and clones it (SkeletonUtils, so skinned meshes work). It scales the model to the manifest height, puts the feet at y = 0 and centres it on x/z (`fit.ts`). Every MeshStandard/Physical material gets the living-stone awaken patch (shared uniforms with the character). Clips play by motion state through a fallback table (e.g. gallop → run → walk) with 0.2 s cross-fades; the manifest can rename clips. The mixer only ticks while the character is awake. Loading shows the placeholder, and a failed load keeps it (error boundary + console warning).
+- **Draco is off** (its decoder would be fetched from a CDN); the export pipeline uses Meshopt, whose decoder is bundled. Revisit if Draco is needed, by shipping the decoder in `public/`.
+- **Dev override:** `?glb=<type>:<url>[,…]` swaps models in without editing a manifest (development builds only).

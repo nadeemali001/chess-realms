@@ -18,7 +18,14 @@ export interface CharacterMaterials {
 }
 
 function livingStone(params: ConstructorParameters<typeof MeshStandardMaterial>[0], u: AwakenUniforms, cracks: boolean) {
-  const m = new MeshStandardMaterial(params);
+  return patchLivingStone(new MeshStandardMaterial(params), u, cracks);
+}
+
+/**
+ * Add the awaken behaviour to any MeshStandardMaterial (placeholders, and GLB models' own PBR materials).
+ * Cracks are procedural in object space until models ship a rune/crack mask (08 §1).
+ */
+export function patchLivingStone<M extends MeshStandardMaterial>(m: M, u: AwakenUniforms, cracks: boolean): M {
   m.onBeforeCompile = (shader) => {
     shader.uniforms.uAwaken = u.uAwaken;
     shader.uniforms.uRuneColor = u.uRuneColor;

@@ -16,6 +16,7 @@ import { toXZ } from '@/game/board/coords';
 import { useFaction } from '@/game/state/settingsStore';
 import { placeholderModel, SLOTS, type SocketName } from './placeholders';
 import { characterMaterials } from './stoneMaterial';
+import { devModelOverride, ModelOrPlaceholder, type LiveState } from './GlbBody';
 
 const FILES = 'abcdefgh';
 
@@ -67,6 +68,8 @@ function PieceMesh(props: {
   const awaken = useRef(0);
   const modelGroups = useRef<{ before: Group | null; after: Group | null }>({ before: null, after: null });
   const pillar = useRef<Mesh>(null);
+  const live = useRef<LiveState>({ state: 'dormant', awaken: 0 });
+  const source = useMemo(() => devModelOverride(piece.type) ?? faction.pieces[piece.type].model, [faction, piece.type]);
 
   useFrame(({ clock }, dt) => {
     const g = ref.current;
@@ -101,6 +104,8 @@ function PieceMesh(props: {
     const step = sample && !sample.done ? 1 : rate * dt * (selected ? 4 : 1); // performances set awaken exactly
     awaken.current += Math.sign(target - awaken.current) * Math.min(Math.abs(target - awaken.current), step);
     mats.setAwaken(awaken.current);
+    live.current.state = sample && !sample.done ? state : awaken.current > 0.3 ? 'idle' : 'dormant';
+    live.current.awaken = awaken.current;
 
     // Promotion swap: pawn until arrival, then the new piece rises out of a rune pillar.
     const arrived = !sample || now - piece.motionAt! >= piece.motion!.t.arrive;
@@ -151,7 +156,9 @@ function PieceMesh(props: {
 
   return (
     <group ref={ref} name={`character:${piece.id}`} onPointerDown={onPointerDown} onClick={(e) => { e.stopPropagation(); onClick(); }}>
-      <group ref={(g) => { modelGroups.current.after = g; }}>{renderModel(model)}</group>
+      <group ref={(g) => { modelGroups.current.after = g; }}>
+        <ModelOrPlaceholder source={source} height={faction.pieces[piece.type].height} uniforms={mats.uniforms} live={live} placeholder={renderModel(model)} />
+      </group>
       {before && <group ref={(g) => { modelGroups.current.before = g; }} visible={false}>{renderModel(before)}</group>}
       {before && (
         <mesh ref={pillar} position={[0, 0.8, 0]} visible={false}>

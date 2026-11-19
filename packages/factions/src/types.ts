@@ -5,7 +5,18 @@ export type FactionId = 'dominion' | 'covenant';
 /** Where a character's model comes from. Placeholders are built procedurally by the Character Manager (08 §3). */
 export type ModelSource =
   | { kind: 'placeholder' }
-  | { kind: 'glb'; url: string; scale?: number };
+  | {
+      kind: 'glb';
+      url: string;
+      /** Extra scale after normalising to `height` (rarely needed). */
+      scale?: number;
+      /** Our clip names (09 §3: dormant, awaken, idle, walk, run, gallop, jump, attack, defend, death, victory, returnToStone) → names in the file, when they differ. */
+      clips?: Partial<Record<ClipName, string>>;
+    };
+
+export type ClipName =
+  | 'dormant' | 'awaken' | 'idle' | 'walk' | 'run' | 'gallop' | 'jump'
+  | 'attack' | 'defend' | 'death' | 'victory' | 'returnToStone';
 
 export interface PieceEntry {
   /** In-world name of this faction's piece, e.g. "Sun King". */
