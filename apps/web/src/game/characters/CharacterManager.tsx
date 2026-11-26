@@ -14,12 +14,15 @@ import { finisherTime, useFinisher } from '@/game/combat/finisherStore';
 import type { LivePiece } from '@/game/state/pieces';
 import { toXZ } from '@/game/board/coords';
 import { useGame } from '@/game/state/gameStore';
-import { useFaction } from '@/game/state/settingsStore';
+import { useFaction, useSettings } from '@/game/state/settingsStore';
 import { placeholderModel, SLOTS, type SocketName } from './placeholders';
 import { characterMaterials, setGroupOpacity } from './stoneMaterial';
 import { devModelOverride, ModelOrPlaceholder, type LiveState } from './GlbBody';
+import { PieceSymbol } from './PieceSymbol';
 
 const FILES = 'abcdefgh';
+/** Idle life at rest: breath (scale-y amplitude) and look-around (yaw, rad). */
+const BREATH = 0.012, LOOK = 0.06;
 
 /**
  * Stand-in for gait clips until skinned models exist (Phase 2 gate): a vertical bob per stride, driven by
@@ -72,6 +75,8 @@ function PieceMesh(props: {
   const ref = useRef<Group>(null);
   const rest = restYaw(piece.color);
   const faction = useFaction(piece.color);
+  const symbols = useSettings((st) => st.pieceSymbols);
+  const phase = useMemo(() => [...piece.id].reduce((a, ch) => a + ch.charCodeAt(0) * 1.37, 0), [piece.id]);
   const variant = pawnVariant(FILES.indexOf(piece.home[0]!), faction.pieces.p.variants);
   // A promoting pawn is shown as a pawn until it arrives; the swap happens under the rune pillar.
   const model = useMemo(() => placeholderModel(faction, piece.type, piece.type === 'p' ? variant : 0), [faction, piece.type, variant]);
@@ -189,6 +194,12 @@ function PieceMesh(props: {
     const sway = p * Math.sin(clock.elapsedTime * 2.2) * 0.02;
     g.position.set(x, y + Math.max(lift, p * PICK_H) + float, z);
     g.rotation.set(-p * PICK_TILT, yaw + sway, 0);
+    // Alive at rest (ADR-028): a slow breath and a faint look-around, each piece on its own phase.
+    if (resting) {
+      const t = clock.elapsedTime + phase;
+      g.scale.set(1, 1 + Math.sin(t * 1.7) * BREATH, 1);
+      g.rotation.y += Math.sin(t * 0.37) * LOOK;
+    }
   });
 
   const renderModel = (m: typeof model) =>
@@ -210,6 +221,7 @@ function PieceMesh(props: {
         <ModelOrPlaceholder source={source} height={faction.pieces[piece.type].height} uniforms={mats.uniforms} live={live} placeholder={renderModel(model)} />
       </group>
       {before && <group ref={(g) => { modelGroups.current.before = g; }} visible={false}>{renderModel(before)}</group>}
+      {symbols && <PieceSymbol type={piece.type} emblem={faction.emblem} height={faction.pieces[piece.type].height} hidden={!!piece.dying} />}
       {before && (
         <mesh ref={pillar} position={[0, 0.8, 0]} visible={false}>
           <cylinderGeometry args={[0.32, 0.4, 1.6, 24, 1, true]} />

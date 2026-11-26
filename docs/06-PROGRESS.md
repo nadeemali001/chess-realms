@@ -27,6 +27,11 @@
 
 ## Session log (newest first)
 
+### 2026-11-26 — Session 3m: colourful, readable pieces (ADR-028)
+- The models keep their painted colours with team shifts: Dominion crimson and gold, Covenant blue and silver.
+- Clearer height ladder, chess-symbol badges (Settings toggle), idle breathing, and brighter lighting with front fills.
+- Unit tests and 11/11 E2E pass.
+
 ### 2026-11-19 — Session 3l: one board for both armies (ADR-027)
 - Owner asked for the same board for both teams. Both halves now use limestone with the Dominion tile colours; the rim channel and glyphs share one colour.
 

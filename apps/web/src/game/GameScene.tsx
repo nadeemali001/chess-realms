@@ -117,11 +117,14 @@ export function GameScene({ attract = false }: { attract?: boolean }) {
         <fog attach="fog" args={['#0f0d14', 26, 62]} />
         {/* Same light on both halves (owner request): high overhead key (shadows fall short), soft fill. */}
         {/* Even ambient light over the whole hall so neither army sits in shadow (owner request). */}
-        <ambientLight intensity={0.55} color="#fff4e6" />
-        <hemisphereLight args={['#f1e8da', '#4a4038', 1.3]} />
-        <directionalLight position={[3, 12, 1]} intensity={1.6} color="#ffe2bd" castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004}
+        <ambientLight intensity={0.85} color="#fff6ea" />
+        <hemisphereLight args={['#f6efe4', '#5a5046', 1.7]} />
+        <directionalLight position={[3, 12, 1]} intensity={2.1} color="#ffe6c4" castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004}
           shadow-camera-left={-7} shadow-camera-right={7} shadow-camera-top={7} shadow-camera-bottom={-7} />
         <directionalLight position={[-6, 9, 0]} intensity={0.6} color="#fff4e6" />
+        {/* Low front fills from both ends so faces and fronts of both armies read clearly (ADR-028). */}
+        <directionalLight position={[0, 5, 10]} intensity={0.8} color="#fff6ea" />
+        <directionalLight position={[0, 5, -10]} intensity={0.8} color="#fff6ea" />
         <TurnLight turn={turn} />
         <Hall lights={graphics !== 'low'} />
         <Board south={south} north={north} selected={selected} moves={moves} captures={captures} lastMove={lastMove} checkSq={checkSq}

@@ -153,3 +153,14 @@ Add new entries at the bottom. Never delete entries; supersede them instead.
 ### ADR-027 — One board for both armies (owner request)
 - **Date:** 2026-11-19 · **Status:** Accepted
 - **Decision:** All 64 squares use the same stone (limestone) and the same light/dark tile colours (White's faction territory). The rim channel is one colour and both rim glyphs share it. The armies are told apart by their pieces only (ADR-023 tint). Supersedes the split territories of 04 §2. The Covenant `territory` tile values stay in the manifest but are not drawn.
+
+### ADR-028 — Colourful, readable pieces (owner request)
+- **Date:** 2026-11-26 · **Status:** Accepted
+- **Context:** The owner couldn't tell pieces apart (the camel bishop and the rook looked alike), the board looked dim, and the pieces looked like flat stone.
+- **Decision:**
+  - Team colours replace the flat recolour. The models' own painted colours are kept, and only the blue cloth and gold trim shift per team in HSV (`modelColors` in the manifests). Dominion is crimson and gold; Covenant is royal blue and silver.
+  - The height ladder is clearer: King 1.8, Queen 1.62, Knight 1.42, Bishop 1.32, Rook 1.1, Pawn 0.95.
+  - A small team-coloured chess-symbol badge floats over each piece. It is on by default and can be turned off in Settings → "Piece symbols".
+  - Pieces gently breathe and look around while at rest.
+  - The lighting is brighter, with a low front fill from each end so faces read.
+- **Consequences:** This supersedes ADR-023's luminance tint. The E2E occlusion test now uses knights as bystanders, because the shorter rooks no longer block that camera angle.

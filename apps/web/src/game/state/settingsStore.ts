@@ -27,6 +27,8 @@ export interface Settings {
   board2d: boolean;
   /** Colour-blind-safe highlight palette plus shape differences (04 §2). */
   colorBlind: boolean;
+  /** Small chess-symbol badge over each piece (ADR-028). */
+  pieceSymbols: boolean;
   graphics: GraphicsPreset;
   volumes: Record<VolumeChannel, number>;
 }
@@ -39,6 +41,7 @@ export const DEFAULT_SETTINGS: Settings = {
   autoTurn: false,
   board2d: false,
   colorBlind: false,
+  pieceSymbols: true,
   graphics: 'high',
   volumes: { master: 0.8, music: 0.6, sfx: 0.8, ambience: 0.5 },
 };

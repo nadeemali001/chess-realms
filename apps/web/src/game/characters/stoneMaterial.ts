@@ -3,15 +3,15 @@
  * `uAwaken` (0 dormant → 1 awake: cracks glow in the rune colour, roughness drops) and `uRuneColor`.
  * Cracks are procedural in object space until real rune/crack masks exist.
  */
-import { Color, MeshBasicMaterial, MeshStandardMaterial, type Mesh, type Object3D } from 'three';
+import { Color, MeshBasicMaterial, Vector4, MeshStandardMaterial, type Mesh, type Object3D } from 'three';
 import type { FactionManifest } from '@chess-realms/factions';
 import { stoneMaps } from '@/game/board/stoneTexture';
 import type { Slot } from './placeholders';
 
 export interface AwakenUniforms {
   uAwaken: { value: number }; uRuneColor: { value: Color };
-  /** Faction recolour for GLB models (ADR-023). */
-  uTint: { value: Color }; uTintStrength: { value: number };
+  /** Team colours for GLB models (ADR-028): x cloth hue (<0 keep), y metal saturation, z brightness, w cloth saturation. */
+  uTeam: { value: Vector4 };
 }
 
 export interface CharacterMaterials {
@@ -33,17 +33,16 @@ export function patchLivingStone<M extends MeshStandardMaterial>(m: M, u: Awaken
   m.onBeforeCompile = (shader) => {
     shader.uniforms.uAwaken = u.uAwaken;
     shader.uniforms.uRuneColor = u.uRuneColor;
-    shader.uniforms.uTint = u.uTint;
-    shader.uniforms.uTintStrength = u.uTintStrength;
+    shader.uniforms.uTeam = u.uTeam;
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vCrObj;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvCrObj = position;');
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vCrObj;\nuniform float uAwaken;\nuniform vec3 uRuneColor;\nuniform vec3 uTint;\nuniform float uTintStrength;')
+      .replace('#include <common>', '#include <common>\nvarying vec3 vCrObj;\nuniform float uAwaken;\nuniform vec3 uRuneColor;\nuniform vec4 uTeam;\n' + TEAM_GLSL)
       .replace(
         '#include <map_fragment>',
-        // One shared model, two factions: keep the texture's light and shade, swap its colour (ADR-023).
-        `#include <map_fragment>\n${tint ? 'diffuseColor.rgb = mix(diffuseColor.rgb, uTint * (0.3 + 1.2 * dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114))), uTintStrength);' : ''}`,
+        // One shared model, two teams: keep the painted colours, shift cloth and metal per team (ADR-028).
+        `#include <map_fragment>\n${tint ? 'diffuseColor.rgb = crTeamColor(diffuseColor.rgb);' : ''}`,
       )
       .replace(
         '#include <roughnessmap_fragment>',
@@ -67,11 +66,38 @@ ${cracks ? `{
   return m;
 }
 
+/** HSV helpers + the team recolour: blue cloth → team hue, gold trim saturation scaled, overall value scaled. */
+const TEAM_GLSL = `
+vec3 crRgb2Hsv(vec3 c) {
+  vec4 K = vec4(0.0, -1.0 / 3.0, 2.0 / 3.0, -1.0);
+  vec4 p = mix(vec4(c.bg, K.wz), vec4(c.gb, K.xy), step(c.b, c.g));
+  vec4 q = mix(vec4(p.xyw, c.r), vec4(c.r, p.yzx), step(p.x, c.r));
+  float d = q.x - min(q.w, q.y);
+  return vec3(abs(q.z + (q.w - q.y) / (6.0 * d + 1e-10)), d / (q.x + 1e-10), q.x);
+}
+vec3 crHsv2Rgb(vec3 c) {
+  vec3 p = abs(fract(c.xxx + vec3(1.0, 2.0 / 3.0, 1.0 / 3.0)) * 6.0 - 3.0);
+  return c.z * mix(vec3(1.0), clamp(p - 1.0, 0.0, 1.0), c.y);
+}
+float crHueDist(float a, float b) { float d = abs(a - b); return min(d, 1.0 - d); }
+vec3 crTeamColor(vec3 rgb) {
+  vec3 h = crRgb2Hsv(rgb);
+  float coloured = smoothstep(0.12, 0.3, h.y);
+  float cloth = smoothstep(0.13, 0.04, crHueDist(h.x, 0.63)) * coloured;
+  float metal = smoothstep(0.09, 0.02, crHueDist(h.x, 0.1)) * coloured;
+  if (uTeam.x >= 0.0) h.x = mix(h.x, uTeam.x, step(0.5, cloth));
+  h.y = min(1.0, h.y * mix(1.0, uTeam.w, cloth));
+  h.y *= mix(1.0, uTeam.y, metal);
+  h.z = min(1.0, h.z * uTeam.z * (1.0 + 0.15 * (1.0 - uTeam.y) * metal));
+  return crHsv2Rgb(h);
+}
+`;
+
 /** One set per character (uniforms differ per character; the shader program is shared). */
 export function characterMaterials(f: FactionManifest): CharacterMaterials {
   const uniforms: AwakenUniforms = {
     uAwaken: { value: 0 }, uRuneColor: { value: new Color(f.palette.rune) },
-    uTint: { value: new Color(f.modelTint.color) }, uTintStrength: { value: f.modelTint.strength },
+    uTeam: { value: new Vector4(f.modelColors.clothHue ?? -1, f.modelColors.metalSaturation, f.modelColors.brightness, f.modelColors.clothSaturation) },
   };
   const maps = stoneMaps(f.emblem === 'sun' ? 'limestone' : 'basalt');
   const glow = new MeshBasicMaterial({ color: f.palette.rune, toneMapped: false });
