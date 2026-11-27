@@ -27,6 +27,10 @@
 
 ## Session log (newest first)
 
+### 2026-11-27 — Session 3o: walk gait and rank weapons (ADR-029)
+- Rigid-body gait per piece type in place of the glide-and-bob. Battles: rank weapon drawn, raised and struck; the victim staggers then shatters.
+- animation 32 tests; 10/10 E2E.
+
 ### 2026-11-27 — Session 3n: symbol under the selected piece (ADR-028 amendment 1)
 - The floating badges were moved under the piece: selecting a piece lifts it and shows its symbol disc underneath. The "Piece symbols" setting was removed.
 - 10/10 E2E pass.

@@ -9,7 +9,7 @@ import { useEffect, useMemo, useRef, type RefObject } from 'react';
 import type { Group, Mesh, MeshBasicMaterial, Vector3 } from 'three';
 import type { PieceType, Square } from '@chess-realms/chess-core';
 import { pawnVariant } from '@chess-realms/factions';
-import { attackerPose, occludes, OCCLUDER_RADIUS, restYaw, sampleMove, victimPose, type MotionState, type Vec3 } from '@chess-realms/animation';
+import { attackerPose, gaitPose, occludes, OCCLUDER_RADIUS, restYaw, sampleMove, victimPose, type MotionState, type Vec3 } from '@chess-realms/animation';
 import { finisherTime, useFinisher } from '@/game/combat/finisherStore';
 import type { LivePiece } from '@/game/state/pieces';
 import { toXZ } from '@/game/board/coords';
@@ -18,6 +18,7 @@ import { useFaction } from '@/game/state/settingsStore';
 import { placeholderModel, SLOTS, type SocketName } from './placeholders';
 import { characterMaterials, setGroupOpacity } from './stoneMaterial';
 import { devModelOverride, ModelOrPlaceholder, type LiveState } from './GlbBody';
+import { Weapon } from '@/game/combat/Weapon';
 
 const FILES = 'abcdefgh';
 /** Idle life at rest: breath (scale-y amplitude) and look-around (yaw, rad). */
@@ -25,11 +26,6 @@ const BREATH = 0.012, LOOK = 0.06;
 /** Height a selected piece hovers at, clear of its symbol badge. */
 const SELECT_H = 0.42;
 
-/**
- * Stand-in for gait clips until skinned models exist (Phase 2 gate): a vertical bob per stride, driven by
- * distance travelled so it never slides. [stride length m, bob height m]. Bishops glide (no bob).
- */
-const GAIT_BOB: Record<PieceType, [number, number]> = { p: [0.45, 0.03], k: [0.5, 0.02], q: [0.7, 0.02], r: [0.55, 0.06], b: [1, 0], n: [0.9, 0.05] };
 /** Bishops float a few centimetres while awake (08 §2). */
 const FLOAT = 0.05;
 /** Occlusion fade: chest height the battle camera must see, faded opacity, fade time (s). */
@@ -76,6 +72,7 @@ function PieceMesh(props: {
   const ref = useRef<Group>(null);
   const rest = restYaw(piece.color);
   const faction = useFaction(piece.color);
+  const attacking = useFinisher((st) => st.active?.attackerId === piece.id);
   const phase = useMemo(() => [...piece.id].reduce((a, ch) => a + ch.charCodeAt(0) * 1.37, 0), [piece.id]);
   const variant = pawnVariant(FILES.indexOf(piece.home[0]!), faction.pieces.p.variants);
   // A promoting pawn is shown as a pawn until it arrives; the swap happens under the rune pillar.
@@ -107,14 +104,18 @@ function PieceMesh(props: {
     let state: MotionState = 'dormant';
     let planAwaken = 0;
     let x: number, y = 0, z: number, yaw = rest;
+    let pitch = 0, roll = 0, scaleY = 1;
     const sample = piece.motion && piece.motionAt !== undefined ? sampleMove(piece.motion, now - piece.motionAt) : null;
     if (sample) {
       [x, y, z] = sample.pos;
       yaw = sample.yaw;
       state = sample.state;
       planAwaken = sample.awaken;
-      const [stride, h] = GAIT_BOB[piece.type];
-      if ((state === 'walk' || state === 'run' || state === 'gallop') && h > 0) y += Math.abs(Math.sin((sample.distance / stride) * Math.PI)) * h;
+      // Rigid-body gait (ADR-029): sway, lean, hop and footfall squash, driven by distance so it never slides.
+      if (state === 'walk' || state === 'run' || state === 'gallop') {
+        const gp = gaitPose(piece.type, sample.distance, piece.motion!.length);
+        y += gp.lift; pitch = gp.pitch; roll = gp.roll; yaw += gp.twist; scaleY = gp.scaleY;
+      }
     } else {
       [x, z] = toXZ(piece.square);
     }
@@ -194,7 +195,8 @@ function PieceMesh(props: {
     const p = pick.current * pick.current * (3 - 2 * pick.current); // smoothstep
     const sway = p * Math.sin(clock.elapsedTime * 2.2) * 0.02;
     g.position.set(x, y + Math.max(lift, p * PICK_H) + float, z);
-    g.rotation.set(-p * PICK_TILT, yaw + sway, 0);
+    g.rotation.set(pitch - p * PICK_TILT, yaw + sway, roll);
+    g.scale.set(1, scaleY, 1);
     // Alive at rest (ADR-028): a slow breath and a faint look-around, each piece on its own phase.
     if (resting) {
       const t = clock.elapsedTime + phase;
@@ -212,6 +214,7 @@ function PieceMesh(props: {
   return (
     <group
       ref={ref}
+      rotation-order="YXZ"
       name={`character:${piece.id}`}
       onPointerDown={onPointerDown}
       onClick={(e) => { e.stopPropagation(); onClick(); }}
@@ -222,6 +225,7 @@ function PieceMesh(props: {
         <ModelOrPlaceholder source={source} height={faction.pieces[piece.type].height} uniforms={mats.uniforms} live={live} placeholder={renderModel(model)} />
       </group>
       {before && <group ref={(g) => { modelGroups.current.before = g; }} visible={false}>{renderModel(before)}</group>}
+      {attacking && <Weapon type={piece.type} emblem={faction.emblem} height={faction.pieces[piece.type].height} rune={faction.palette.rune} />}
       {before && (
         <mesh ref={pillar} position={[0, 0.8, 0]} visible={false}>
           <cylinderGeometry args={[0.32, 0.4, 1.6, 24, 1, true]} />

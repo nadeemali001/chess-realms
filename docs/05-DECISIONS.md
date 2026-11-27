@@ -165,3 +165,13 @@ Add new entries at the bottom. Never delete entries; supersede them instead.
   - The lighting is brighter, with a low front fill from each end so faces read.
 - **Consequences:** This supersedes ADR-023's luminance tint. The E2E occlusion test now uses knights as bystanders, because the shorter rooks no longer block that camera angle.
 - **Amendment 1 (2026-11-27):** the owner asked for the symbol under the piece instead of floating above it. The floating badges and the "Piece symbols" setting are gone. The selected piece now stands on a team-coloured symbol disc, which replaces the plain selection ring (a thin gold outline stays). A selected piece floats 0.42 m up so the symbol shows underneath it.
+
+### ADR-029 — Rigid-body walk and rank weapons (owner request)
+- **Date:** 2026-11-27 · **Status:** Accepted
+- **Context:** The owner wanted a proper walk in place of the sliding glide, and wanted a capture to show the attacker drawing a weapon that suits their rank. The AI models are static meshes with no skeleton (ADR-022), so limbs can't move.
+- **Decision:**
+  - **Walk:** the whole body walks. `gaitPose` (packages/animation/src/gait.ts) gives an alternating side-to-side roll per step, a forward lean, a hop, a footfall squash and a body twist. Each piece type has its own profile: pawn brisk march, rook heavy stomp, camel rolling pace, knight see-saw gallop, queen swift glide, king stately. It is driven by distance travelled, so feet don't slide, and it eases in and out so nothing pops.
+  - **Weapons:** the attacker draws a weapon for its rank: pawn spear, rook war hammer, bishop orb staff, knight lance, queen sword, king greatsword.
+  - **Weapon timeline:** the weapon materialises in a flash of rune light, is raised overhead (or pulled back for a thrust), strikes at impact, then is put away. The pure timeline is `weaponPose`; the props are built from primitives in `combat/Weapon.tsx` and are placeholder art.
+  - **Victim:** the struck piece now staggers back before it crumbles.
+- **Consequences:** Real limb animation still needs rigged and animated models. Humanoids (pawn, queen, king) can be auto-rigged for free; the camel, horse and rook need a quadruped or custom rig. When clips exist, GlbBody already plays them by motion state (ADR-020), and the rigid gait can be scaled down.
