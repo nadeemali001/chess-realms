@@ -219,11 +219,8 @@ export function victimPose(plan: FinisherPlan, tl: number): Pose {
     const k = dt < 0.45 ? 1 : Math.max(0, 1 - (dt - 0.45) / 0.4);
     return { pos: [v[0] + h[0], Math.max(-0.5, y), v[2] + h[2]], yaw: faceAttacker, pitch: -dt * 9, scale: k, visible: tl < s.deathEnd && k > 0 };
   }
-  // Struck: staggers back from the blow, then crumbles (ADR-029; shards come from the FX).
-  const st = Math.min(1, dt / 0.14);
-  const push = scale(plan.dir, 0.12 * easeOut(st));
-  const k = Math.max(0, 1 - Math.max(0, dt - 0.14) / 0.16);
-  return { pos: [v[0] + push[0], 0, v[2] + push[2]], yaw: faceAttacker, pitch: -0.35 * easeOut(st), scale: k, visible: k > 0 };
+  const k = Math.max(0, 1 - dt / 0.16);
+  return { pos: v, yaw: faceAttacker, pitch: 0, scale: k, visible: k > 0 };
 }
 
 // ---------- camera ----------

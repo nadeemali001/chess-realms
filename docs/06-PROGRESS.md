@@ -27,6 +27,9 @@
 
 ## Session log (newest first)
 
+### 2026-11-27 — Session 3p: weapon kill reverted (ADR-029 amendment 1)
+- Owner: walk first. The weapons and victim stagger were removed; the gait stays. Next: owner rigs models in Meshy (humanoids first).
+
 ### 2026-11-27 — Session 3o: walk gait and rank weapons (ADR-029)
 - Rigid-body gait per piece type in place of the glide-and-bob. Battles: rank weapon drawn, raised and struck; the victim staggers then shatters.
 - animation 32 tests; 10/10 E2E.

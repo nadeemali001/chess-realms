@@ -1,12 +1,10 @@
 /**
- * Rigid-body gaits and weapon swings (owner request, ADR-029). The AI-generated models are static meshes
+ * Rigid-body gaits (owner request, ADR-029). The AI-generated models are static meshes
  * (ADR-022), so a walk is sold with the whole body: an alternating side-to-side roll per step, a forward
  * lean, a small hop and a squash on each footfall, each piece type with its own character.
- * Weapons are separate props held at the hand and driven by the finisher timeline. Pure functions;
- * presentation only (CLAUDE.md rule 6).
+ * Pure functions; presentation only (CLAUDE.md rule 6).
  */
 import type { PieceType } from '@chess-realms/chess-core';
-import type { FinisherSpec } from './index';
 
 export interface GaitProfile {
   /** Metres per step. */
@@ -54,45 +52,4 @@ export function gaitPose(type: PieceType, distance: number, length: number): Gai
     twist: s * g.twist * ramp,
     scaleY: 1 - g.squash * (1 - up) ** 2 * ramp,
   };
-}
-
-// ---------- weapons ----------
-
-export type WeaponKind = 'spear' | 'hammer' | 'staff' | 'lance' | 'sword' | 'greatsword';
-/** Each rank draws its own weapon. */
-export const WEAPON_FOR: Record<PieceType, WeaponKind> = { p: 'spear', r: 'hammer', b: 'staff', n: 'lance', q: 'sword', k: 'greatsword' };
-/** Spears and lances thrust; the rest swing overhead. */
-export const isThrust = (w: WeaponKind) => w === 'spear' || w === 'lance';
-
-/**
- * Weapon pose in the attacker's local frame. `angle`: rotation about the attacker's side axis
- * (0 = pointing straight ahead, −π/2 = straight up, + = down/forward). `thrust`: forward offset (m).
- * `show`: 0 sheathed → 1 drawn (drives scale and the draw flash).
- */
-export interface WeaponPose { show: number; angle: number; thrust: number }
-
-const CARRY = -1.1, RAISED = -2.4, STRUCK = 0.55;
-const DRAW_MS = 300, SHEATH_MS = 220;
-const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
-const easeOut = (t: number) => 1 - (1 - t) ** 3;
-const easeIn = (t: number) => t ** 3;
-const easeInOut = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
-
-export function weaponPose(spec: FinisherSpec, tl: number, kind: WeaponKind): WeaponPose {
-  const thrust = isThrust(kind);
-  const drawStart = spec.approachEnd - DRAW_MS;
-  if (tl < drawStart || tl >= spec.trotStart) return { show: 0, angle: CARRY, thrust: 0 };
-  const show = Math.min(easeOut(clamp01((tl - drawStart) / DRAW_MS)), clamp01((spec.trotStart - tl) / SHEATH_MS));
-  if (tl < spec.approachEnd) return { show, angle: CARRY, thrust: 0 };
-  if (tl < spec.windupEnd) {
-    const p = easeOut((tl - spec.approachEnd) / (spec.windupEnd - spec.approachEnd));
-    return thrust ? { show, angle: CARRY + (-0.1 - CARRY) * p, thrust: -0.25 * p } : { show, angle: CARRY + (RAISED - CARRY) * p, thrust: 0 };
-  }
-  if (tl < spec.impact) {
-    const p = easeIn((tl - spec.windupEnd) / (spec.impact - spec.windupEnd));
-    return thrust ? { show, angle: -0.1 + 0.25 * p, thrust: -0.25 + 0.7 * p } : { show, angle: RAISED + (STRUCK - RAISED) * p, thrust: 0 };
-  }
-  // Follow-through, then back to the carry pose before it's put away.
-  const p = easeInOut(clamp01((tl - spec.impact) / Math.max(1, spec.trotStart - SHEATH_MS - spec.impact)));
-  return thrust ? { show, angle: 0.15 + (CARRY - 0.15) * p, thrust: 0.45 * (1 - p) } : { show, angle: STRUCK + (CARRY - STRUCK) * p, thrust: 0 };
 }

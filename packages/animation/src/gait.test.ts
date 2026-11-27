@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { gaitPose, GAITS, pickFinisher, weaponPose, WEAPON_FOR, isThrust, HOOF_STRIKE } from './index';
+import { gaitPose, GAITS } from './index';
 
 describe('gaitPose', () => {
   it('is at rest at the start and end of a walk (no pop when the move begins or lands)', () => {
@@ -21,28 +21,5 @@ describe('gaitPose', () => {
   it('squashes on the footfall, not mid-step', () => {
     const { stride } = GAITS.r;
     expect(gaitPose('r', stride * 3, 4).scaleY).toBeLessThan(gaitPose('r', stride * 3.5, 4).scaleY);
-  });
-});
-
-describe('weaponPose', () => {
-  it('each rank has its own weapon; spears and lances thrust', () => {
-    expect(new Set(Object.values(WEAPON_FOR)).size).toBe(6);
-    expect(isThrust(WEAPON_FOR.p)).toBe(true);
-    expect(isThrust(WEAPON_FOR.q)).toBe(false);
-  });
-
-  it('is drawn before the wind-up, raised overhead, struck through at impact and put away after', () => {
-    const s = pickFinisher('q');
-    expect(weaponPose(s, 0, 'sword').show).toBe(0);
-    expect(weaponPose(s, s.approachEnd, 'sword').show).toBeCloseTo(1);
-    expect(weaponPose(s, s.windupEnd - 1, 'sword').angle).toBeLessThan(-2);
-    expect(weaponPose(s, s.impact - 1, 'sword').angle).toBeGreaterThan(0.3);
-    expect(weaponPose(s, s.trotStart, 'sword').show).toBe(0);
-  });
-
-  it('a thrust pulls back on the wind-up and drives forward at impact', () => {
-    const s = HOOF_STRIKE;
-    expect(weaponPose(s, s.windupEnd - 1, 'lance').thrust).toBeLessThan(-0.2);
-    expect(weaponPose(s, s.impact - 1, 'lance').thrust).toBeGreaterThan(0.3);
   });
 });

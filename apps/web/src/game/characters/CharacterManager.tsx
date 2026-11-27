@@ -18,7 +18,6 @@ import { useFaction } from '@/game/state/settingsStore';
 import { placeholderModel, SLOTS, type SocketName } from './placeholders';
 import { characterMaterials, setGroupOpacity } from './stoneMaterial';
 import { devModelOverride, ModelOrPlaceholder, type LiveState } from './GlbBody';
-import { Weapon } from '@/game/combat/Weapon';
 
 const FILES = 'abcdefgh';
 /** Idle life at rest: breath (scale-y amplitude) and look-around (yaw, rad). */
@@ -72,7 +71,6 @@ function PieceMesh(props: {
   const ref = useRef<Group>(null);
   const rest = restYaw(piece.color);
   const faction = useFaction(piece.color);
-  const attacking = useFinisher((st) => st.active?.attackerId === piece.id);
   const phase = useMemo(() => [...piece.id].reduce((a, ch) => a + ch.charCodeAt(0) * 1.37, 0), [piece.id]);
   const variant = pawnVariant(FILES.indexOf(piece.home[0]!), faction.pieces.p.variants);
   // A promoting pawn is shown as a pawn until it arrives; the swap happens under the rune pillar.
@@ -225,7 +223,6 @@ function PieceMesh(props: {
         <ModelOrPlaceholder source={source} height={faction.pieces[piece.type].height} uniforms={mats.uniforms} live={live} placeholder={renderModel(model)} />
       </group>
       {before && <group ref={(g) => { modelGroups.current.before = g; }} visible={false}>{renderModel(before)}</group>}
-      {attacking && <Weapon type={piece.type} emblem={faction.emblem} height={faction.pieces[piece.type].height} rune={faction.palette.rune} />}
       {before && (
         <mesh ref={pillar} position={[0, 0.8, 0]} visible={false}>
           <cylinderGeometry args={[0.32, 0.4, 1.6, 24, 1, true]} />
