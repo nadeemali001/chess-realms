@@ -22,3 +22,12 @@ directory to `apps/web`.
 - Saves live in each player's browser (localStorage).
 - Add `?stats` to the URL to show the performance meter.
 - Before a public launch, confirm the AI model tool's commercial-use terms (assets/LICENSES.md).
+
+## Current deployment (2026-11-27)
+- Production: https://chess-realms-flame.vercel.app (Vercel project `chess-realms`, account nadeemali001).
+- GitHub: https://github.com/nadeemali001/chess-realms (private), branch `master`.
+- The project was created by API with root `apps/web`, Node 26.x, and Corepack on; this folder is linked (`.vercel/`, git-ignored).
+- Redeploy from the repo root: `npx vercel@latest deploy --prod`. `.vercelignore` keeps raw models, desktop builds and caches
+  out of the upload (Vercel limits each file to 100 MB).
+- Git auto-deploy on push came back as disabled in the project's settings (`createDeployments: disabled`). Use the CLI, or
+  turn it on in Project → Settings → Git.

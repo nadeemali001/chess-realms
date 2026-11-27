@@ -1,0 +1,10 @@
+# Local-only files the Vercel CLI must not upload (ADR-032): raw model sources, desktop builds, caches.
+assets/source
+apps/desktop/release
+**/.next
+**/out
+**/.turbo
+**/test-results
+**/playwright-report
+apps/web/public/engine
+.env*

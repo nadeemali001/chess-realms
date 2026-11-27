@@ -27,6 +27,10 @@
 
 ## Session log (newest first)
 
+### 2026-11-27 — Session 3t: live on Vercel
+- Pushed to private GitHub nadeemali001/chess-realms. The Vercel project chess-realms is deployed to https://chess-realms-flame.vercel.app.
+- Smoke-tested live: vs AI answered e2-e4 with e7-e5, and no failed requests. Added `.vercelignore`.
+
 ### 2026-11-27 — Session 3s: Vercel packaging (ADR-032)
 - Stats meter is opt-in (`?stats`). Added `apps/web/vercel.json` and docs/13-DEPLOY.md; the production build is verified locally (15 MB static).
 
