@@ -67,7 +67,7 @@ test('the game survives a reload via Continue', async ({ page }) => {
   const cont = page.getByRole('button', { name: 'Continue' });
   await expect(cont).toBeEnabled();
   await cont.click();
-  await expect(page.getByRole('list', { name: 'Moves' })).toContainText('Nf6');
+  await expect(page.getByRole('list', { name: 'Moves' })).toContainText('Ng8-f6');
   await expect(square(page, 'c4')).toHaveAccessibleName(/Dominion pawn/);
 });
 
