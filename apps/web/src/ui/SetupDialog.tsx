@@ -18,7 +18,8 @@ export function SetupDialog() {
   const mapping = useSettings((s) => s.factionMapping);
   const [faction, setFaction] = useState<FactionId>(useSettings.getState().homeFaction);
   const [tc, setTc] = useState(useGame.getState().tc.id);
-  const [vsAi, setVsAi] = useState(useGame.getState().ai !== null);
+  // Vs AI is the default (ADR-033); a hot-seat game in progress keeps hot-seat for its rematch.
+  const [vsAi, setVsAi] = useState(() => { const g = useGame.getState(); return g.ai !== null || g.game.history.length === 0; });
   const [level, setLevel] = useState(useGame.getState().ai?.level ?? 3);
 
   const start = () => {

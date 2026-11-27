@@ -1,6 +1,6 @@
 'use client';
 
-/** Settings (03-GAME-DESIGN §7). Volumes are stored now and take effect when audio arrives. */
+/** Settings (03-GAME-DESIGN §7). Volumes drive the synthesised audio buses (ADR-033). */
 import type { FinisherMode } from '@chess-realms/animation';
 import { useGame } from '@/game/state/gameStore';
 import { MOVE_SPEEDS, useSettings, type GraphicsPreset, type VolumeChannel } from '@/game/state/settingsStore';

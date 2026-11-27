@@ -199,3 +199,18 @@ Add new entries at the bottom. Never delete entries; supersede them instead.
     - The pinned pnpm is used through Corepack.
     - Setup steps are in docs/13-DEPLOY.md.
   - The drei performance meter is hidden for players. Add `?stats` to the URL to show it.
+
+### ADR-033 — Synthesised audio; Vs AI is the default mode (owner request)
+- **Date:** 2026-11-27 · **Status:** Accepted
+- **Decision:**
+  - All sound is synthesised with the Web Audio API (`apps/web/src/game/audio`). There are no sample files, so nothing to license and no Git LFS needed. These are placeholder sounds (see 10 §5).
+    - `synth.ts` (AudioEngine): sfx, ambience and music buses feeding master, driven by the Settings volume sliders.
+    - `audioDirector.ts` watches the stores; `cues.ts` holds the pure, unit-tested decisions.
+    - Footsteps per piece type, synced to the sampled walk distance and gait stride (ADR-029): pawn tap, king step with armour clink, queen shimmer, rook stomp, padded camel bishop. Knights gallop, leap and land.
+    - Battles follow the finisher timeline: tension, whoosh at wind-up, impact (hoof thud, or a metallic ring for a strike), then a stone crumble. Music and ambience are ducked while a battle plays.
+    - Clock tick/tock each second while a clock runs; sharper in the last 10 s.
+    - Game-over stinger once the final move arrives: victory or defeat vs AI, victory for any decisive hot-seat result, an open-fifth chord for a draw.
+    - Ambience: hall air, torch crackle and a low drone (music bus), in the menu and in play.
+  - Audio starts on the first click or key press (browser autoplay rules), pauses while the tab is hidden, and is presentation only (CLAUDE.md rule 6).
+  - New battle defaults to Vs AI. A hot-seat game in progress keeps hot-seat for its rematch.
+

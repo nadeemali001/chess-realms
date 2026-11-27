@@ -38,7 +38,7 @@ Nothing is ✅ yet. Since Phase 1 step 4 the game uses **labelled placeholder ch
 Particles and shaders are made in code: stone material with awaken/crumble, dust, sparks, fragments, rune trails, pillar. Textures: noise and flipbook sprites (original or CC0). Status: 🧱 prototype shards, dust ring and flash exist.
 
 ## 5. Audio
-Music (4 stems + 3 stingers), ~60 SFX, 3 ambience loops. Sources: original composition or a commissioned/CC0/royalty-free library with commercial terms; Freesound filtered to CC0. Status: ❌.
+Music (4 stems + 3 stingers), ~60 SFX, 3 ambience loops. Sources: original composition or a commissioned/CC0/royalty-free library with commercial terms; Freesound filtered to CC0. Status: 🟡 placeholder. Synthesised in code (ADR-033): per-piece footsteps, knight leap/land, battle tension/whoosh/impact/crumble, clock tick, 3 stingers, hall ambience and drone. Real music stems and recorded SFX are still to come.
 
 ## 6. UI
 Fonts: OFL-licensed serif display + sans (Google Fonts, bundled locally for desktop). Faction crests, stone panel frames and icons are original vector art. Status: 🧱 faction crests are inline SVG (original); stone panels are CSS; fonts are still system serif/sans.

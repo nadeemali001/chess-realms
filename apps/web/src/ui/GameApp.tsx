@@ -24,6 +24,7 @@ import { SetupDialog } from './SetupDialog';
 import { useUi } from './uiStore';
 import { fadedPieces } from '@/game/characters/CharacterManager';
 import { startAiPlayer } from '@/game/ai/aiPlayer';
+import { audioEngine, startAudio } from '@/game/audio/audioDirector';
 
 function hasWebGL() {
   try {
@@ -40,7 +41,7 @@ export function GameApp() {
   useEffect(() => {
     useGame.getState().setWebgl(hasWebGL());
     if (process.env.NODE_ENV !== 'production') {
-      Object.assign(window, { __chessRealms: useGame, __chessRealmsSettings: useSettings, __chessRealmsUi: useUi, __chessRealmsCamera: useCamera, __chessRealmsFaded: fadedPieces });
+      Object.assign(window, { __chessRealms: useGame, __chessRealmsSettings: useSettings, __chessRealmsUi: useUi, __chessRealmsCamera: useCamera, __chessRealmsFaded: fadedPieces, __chessRealmsAudio: audioEngine });
     }
     setMounted(true);
   }, []);
@@ -65,6 +66,7 @@ function Shell() {
   useClockTicker(clockRunning);
   useEffect(() => (playing ? startAutosave() : undefined), [playing]);
   useEffect(() => (playing ? startAiPlayer() : undefined), [playing]);
+  useEffect(() => startAudio(), []);
 
   // Esc opens/closes the pause menu during play (a running battle takes Esc as Skip first).
   useEffect(() => {

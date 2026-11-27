@@ -17,6 +17,7 @@ async function freshStart(page: Page, settings: Record<string, unknown> = {}) {
 
 async function begin(page: Page, timeControl = 'No clock') {
   await page.getByRole('button', { name: 'Play Game' }).click();
+  await page.getByRole('dialog', { name: 'New battle' }).getByRole('radio', { name: /Hot-seat/ }).check(); // Vs AI is the default
   await page.getByRole('dialog', { name: 'New battle' }).getByText(timeControl, { exact: true }).click();
   await page.getByRole('button', { name: 'Begin battle' }).click();
   await expect(page.getByRole('button', { name: /Pause/ })).toBeVisible();
@@ -130,7 +131,7 @@ test('vs AI: Stockfish answers the player move, and Undo takes both back', async
   await freshStart(page);
   await page.getByRole('button', { name: 'Play Game' }).click();
   const setup = page.getByRole('dialog', { name: 'New battle' });
-  await setup.getByRole('radio', { name: /Vs AI/ }).check();
+  await expect(setup.getByRole('radio', { name: /Vs AI/ })).toBeChecked(); // the default mode
   await setup.getByLabel('AI level').selectOption('8');
   await page.getByRole('button', { name: 'Begin battle' }).click();
   await play(page, 'e2e4');

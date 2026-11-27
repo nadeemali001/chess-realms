@@ -5,7 +5,8 @@
 - **Phase:** 1 built (steps 1–9); owner play-test still welcome. **Phase 2 code-side work started** (ADR-018): movement controller and GLB loader done; the Knight gate now only needs the models.
 - **Code:** see the session 2 log below. Highlights: `@chess-realms/*` scope, `packages/factions`, stone battlefield, labelled placeholder characters with an awaken shader, camera presets, full UI shell (ADR-014), save/continue, Electron desktop build (ADR-017).
 - **Vs AI (ADR-021):** playable. Setup → Vs AI → level 1–8; the AI plays the other army with Stockfish 19 lite in a Web Worker. Verified in Chrome (E2E) and in the Electron shell (`app://`).
-- **Tests:** 144 unit (chess-core 65, factions 12, animation 26, web 41) + 10 Playwright E2E, all green.
+- **Audio (ADR-033):** synthesised footsteps per piece, battle sounds, clock ticks, win/lose/draw stingers and hall ambience; Settings volumes apply. Vs AI is the default mode.
+- **Tests:** 157 unit (chess-core 67, factions 12, animation 29, web 49) + 10 Playwright E2E, all green.
 - **Desktop smoke test (2026-11-18, packaged app):** launches from `app://`, renders 3D (WebGL2), a 3D click-move plays e4, the save is written to `~/Library/Application Support/Chess Realms/save.json`, and kill -9 → relaunch → Continue restores the game.
 - **FPS (reference machine: Apple M4, packaged Electron app, 1440×868 window at 2× DPR, High preset, placeholders, idle board): 60.3 fps.** (Chrome measured 30 because of a browser frame cap, not the GPU.)
 
@@ -26,6 +27,11 @@
 ---
 
 ## Session log (newest first)
+
+### 2026-11-27 — Session 3u: sound and Vs AI by default (ADR-033)
+- Owner asked for walk, kill, ambient, win/lose and clock sounds. All are synthesised with Web Audio in `apps/web/src/game/audio` (no asset files). A scripted Légal's Mate showed every cue firing in sync, with no errors.
+- New battle now defaults to Vs AI; the E2E hot-seat helper picks Hot-seat explicitly. 49 web unit tests (8 new), 10/10 E2E.
+- Dev handle `__chessRealmsAudio()` returns the engine. Next: owner listens and tunes. Recorded or commissioned audio can replace each voice later.
 
 ### 2026-11-27 — Session 3t: live on Vercel
 - Pushed to private GitHub nadeemali001/chess-realms. The Vercel project chess-realms is deployed to https://chess-realms-flame.vercel.app.

@@ -63,7 +63,7 @@ Electron main process loads the static export from disk, with no server needed f
 | **Animation Controller** | Per-character state machine (12 states, `09-ANIMATION-SPEC.md`), path following (walk/run/gallop/jump arcs), facing, cross-fades, stone↔awake material blend. Returns a promise per command. | `src/game/animation` + `packages/animation` | partial (finisher poses) |
 | **Combat Manager** | Turns a `captured` event into a battle sequence (approach → clash → death → victory → return), choosing per attacker×defender. Uses pure timelines, so it's skippable and its timing is configurable. | `src/game/combat` + `packages/animation` | ✅ prototype (Hoof Strike) |
 | **Camera Controller** | Player orbit/zoom with limits, presets (White / Black / top / cinematic), smooth transitions, cinematic shots for combat, auto-turn. | `src/game/camera` | partial (`CameraRig`, `CameraTurn`, `FitCamera`) |
-| **Audio Manager** | Buses, one-shots positioned per square, music states (calm / tension / battle / victory), ducking during cinematics. | `src/game/audio` | ❌ |
+| **Audio Manager** | Buses, one-shots positioned per square, music states (calm / tension / battle / victory), ducking during cinematics. | `src/game/audio` | partial (ADR-033: synthesised SFX, ambience, stingers; no music states yet) |
 | **UI Manager** | Main menu, faction select, settings, pause, HUD (players, turn, captured, history, notifications), dialogs. | `src/ui` | partial |
 | **Net (later)** | Same commands and events over Socket.IO; the server runs chess-core authoritatively. | `apps/server` | stub |
 
