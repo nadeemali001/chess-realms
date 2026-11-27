@@ -14,15 +14,16 @@ import { finisherTime, useFinisher } from '@/game/combat/finisherStore';
 import type { LivePiece } from '@/game/state/pieces';
 import { toXZ } from '@/game/board/coords';
 import { useGame } from '@/game/state/gameStore';
-import { useFaction, useSettings } from '@/game/state/settingsStore';
+import { useFaction } from '@/game/state/settingsStore';
 import { placeholderModel, SLOTS, type SocketName } from './placeholders';
 import { characterMaterials, setGroupOpacity } from './stoneMaterial';
 import { devModelOverride, ModelOrPlaceholder, type LiveState } from './GlbBody';
-import { PieceSymbol } from './PieceSymbol';
 
 const FILES = 'abcdefgh';
 /** Idle life at rest: breath (scale-y amplitude) and look-around (yaw, rad). */
 const BREATH = 0.012, LOOK = 0.06;
+/** Height a selected piece hovers at, clear of its symbol badge. */
+const SELECT_H = 0.42;
 
 /**
  * Stand-in for gait clips until skinned models exist (Phase 2 gate): a vertical bob per stride, driven by
@@ -75,7 +76,6 @@ function PieceMesh(props: {
   const ref = useRef<Group>(null);
   const rest = restYaw(piece.color);
   const faction = useFaction(piece.color);
-  const symbols = useSettings((st) => st.pieceSymbols);
   const phase = useMemo(() => [...piece.id].reduce((a, ch) => a + ch.charCodeAt(0) * 1.37, 0), [piece.id]);
   const variant = pawnVariant(FILES.indexOf(piece.home[0]!), faction.pieces.p.variants);
   // A promoting pawn is shown as a pawn until it arrives; the swap happens under the rune pillar.
@@ -185,7 +185,8 @@ function PieceMesh(props: {
       g.rotation.set(0, rest, 0);
       return;
     }
-    const lift = selected ? 0.06 + Math.sin(clock.elapsedTime * 4) * 0.02 : 0;
+    // A selected piece stays picked up so its symbol badge shows underneath (ADR-028).
+    const lift = selected ? SELECT_H + Math.sin(clock.elapsedTime * 3) * 0.03 : 0;
     const float = piece.type === 'b' ? FLOAT * awaken.current : 0;
     // Hovering a piece you may move picks it up off its square; it settles back when the pointer leaves.
     const wantPick = hovered.current && resting && canPick(piece) ? 1 : 0;
@@ -221,7 +222,6 @@ function PieceMesh(props: {
         <ModelOrPlaceholder source={source} height={faction.pieces[piece.type].height} uniforms={mats.uniforms} live={live} placeholder={renderModel(model)} />
       </group>
       {before && <group ref={(g) => { modelGroups.current.before = g; }} visible={false}>{renderModel(before)}</group>}
-      {symbols && <PieceSymbol type={piece.type} emblem={faction.emblem} height={faction.pieces[piece.type].height} hidden={!!piece.dying} />}
       {before && (
         <mesh ref={pillar} position={[0, 0.8, 0]} visible={false}>
           <cylinderGeometry args={[0.32, 0.4, 1.6, 24, 1, true]} />

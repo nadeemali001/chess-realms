@@ -50,6 +50,10 @@ export function GameScene({ attract = false }: { attract?: boolean }) {
   const colorBlind = useSettings((s) => s.colorBlind);
   const south = FACTIONS[mapping.w];
   const north = FACTIONS[mapping.b];
+  const selectedPiece = useMemo(() => {
+    const p = selected ? shown.find((q) => q.square === selected && !q.dying) : undefined;
+    return p ? { type: p.type, emblem: (p.color === 'w' ? south : north).emblem } : null;
+  }, [selected, shown, south, north]);
   const lastMove = useMemo(() => {
     if (viewPly === null) return game.lastMove();
     const m = game.moves()[viewPly - 1];
@@ -127,7 +131,7 @@ export function GameScene({ attract = false }: { attract?: boolean }) {
         <directionalLight position={[0, 5, -10]} intensity={0.8} color="#fff6ea" />
         <TurnLight turn={turn} />
         <Hall lights={graphics !== 'low'} />
-        <Board south={south} north={north} selected={selected} moves={moves} captures={captures} lastMove={lastMove} checkSq={checkSq}
+        <Board south={south} north={north} selected={selected} selectedPiece={selectedPiece} moves={moves} captures={captures} lastMove={lastMove} checkSq={checkSq}
           labelsFlipped={fromBlack} colorBlind={colorBlind} onSquare={clickSquare} denied={denied} />
         <Characters pieces={shown} selected={selected} dragRef={dragRef} onPointerDown={startDrag} onClick={clickSquare} checkSq={checkSq} />
         {dragging && (

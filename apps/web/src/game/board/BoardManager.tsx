@@ -13,7 +13,8 @@ import {
   type Group, type MeshBasicMaterial,
 } from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import type { Square } from '@chess-realms/chess-core';
+import type { PieceType, Square } from '@chess-realms/chess-core';
+import { badgeTexture } from '@/game/characters/pieceSymbol';
 import type { FactionManifest } from '@chess-realms/factions';
 import { worldToSquare } from '@/game/state/pieces';
 import { toXZ } from './coords';
@@ -30,6 +31,8 @@ const RIM_IN = 4.04, RIM_OUT = 4.65;
 
 export interface BoardHighlights {
   selected: Square | null;
+  /** The selected piece's type and team: its symbol badge is drawn under it (ADR-028). */
+  selectedPiece?: { type: PieceType; emblem: 'sun' | 'crescent' } | null;
   moves: Square[];
   captures: Square[];
   lastMove: { from: Square; to: Square } | null;
@@ -235,7 +238,7 @@ function Glyph({ kind, color, z }: { kind: 'sun' | 'moon'; color: string; z: num
 type Pal = (typeof HL)[keyof typeof HL];
 
 function Decals(props: BoardProps & { pal: Pal; colorBlind: boolean }) {
-  const { selected, moves, captures, lastMove, checkSq, pal, colorBlind } = props;
+  const { selected, selectedPiece, moves, captures, lastMove, checkSq, pal, colorBlind, labelsFlipped } = props;
   const at = (sq: Square, y = DECAL_Y): [number, number, number] => { const [x, z] = toXZ(sq); return [x, y, z]; };
   return (
     <group>
@@ -249,8 +252,15 @@ function Decals(props: BoardProps & { pal: Pal; colorBlind: boolean }) {
       {props.denied && <DeniedFlash key={props.denied.seq} square={props.denied.square} />}
       {selected && (
         <mesh position={at(selected)} rotation-x={-Math.PI / 2}>
-          <ringGeometry args={[0.36, 0.45, 48]} />
+          <ringGeometry args={selectedPiece ? [0.44, 0.48, 48] : [0.36, 0.45, 48]} />
           <meshBasicMaterial color={pal.select} transparent opacity={0.95} depthWrite={false} toneMapped={false} />
+        </mesh>
+      )}
+      {/* The selected piece stands on its symbol, upright for the player at the bottom of the screen. */}
+      {selected && selectedPiece && (
+        <mesh position={at(selected, DECAL_Y + 0.001)} rotation={[-Math.PI / 2, 0, labelsFlipped ? Math.PI : 0]}>
+          <circleGeometry args={[0.44, 48]} />
+          <meshBasicMaterial map={badgeTexture(selectedPiece.type, selectedPiece.emblem)} transparent depthWrite={false} toneMapped={false} />
         </mesh>
       )}
       {moves.map((sq) => (

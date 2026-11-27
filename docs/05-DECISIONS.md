@@ -164,3 +164,4 @@ Add new entries at the bottom. Never delete entries; supersede them instead.
   - Pieces gently breathe and look around while at rest.
   - The lighting is brighter, with a low front fill from each end so faces read.
 - **Consequences:** This supersedes ADR-023's luminance tint. The E2E occlusion test now uses knights as bystanders, because the shorter rooks no longer block that camera angle.
+- **Amendment 1 (2026-11-27):** the owner asked for the symbol under the piece instead of floating above it. The floating badges and the "Piece symbols" setting are gone. The selected piece now stands on a team-coloured symbol disc, which replaces the plain selection ring (a thin gold outline stays). A selected piece floats 0.42 m up so the symbol shows underneath it.

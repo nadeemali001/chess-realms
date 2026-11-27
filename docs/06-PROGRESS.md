@@ -27,6 +27,10 @@
 
 ## Session log (newest first)
 
+### 2026-11-27 — Session 3n: symbol under the selected piece (ADR-028 amendment 1)
+- The floating badges were moved under the piece: selecting a piece lifts it and shows its symbol disc underneath. The "Piece symbols" setting was removed.
+- 10/10 E2E pass.
+
 ### 2026-11-26 — Session 3m: colourful, readable pieces (ADR-028)
 - The models keep their painted colours with team shifts: Dominion crimson and gold, Covenant blue and silver.
 - Clearer height ladder, chess-symbol badges (Settings toggle), idle breathing, and brighter lighting with front fills.

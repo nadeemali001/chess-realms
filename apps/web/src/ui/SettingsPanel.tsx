@@ -62,7 +62,6 @@ export function SettingsPanel() {
           <Toggle label="Flat 2D board" checked={st.board2d || !webgl} disabled={!webgl} onChange={(v) => st.set('board2d', v)}
             hint={webgl ? undefined : '3D needs WebGL, which this browser does not provide'} />
           <Toggle label="Colour-blind-safe highlights" checked={st.colorBlind} onChange={(v) => st.set('colorBlind', v)} />
-          <Toggle label="Piece symbols" checked={st.pieceSymbols} onChange={(v) => st.set('pieceSymbols', v)} />
         </section>
         <section>
           <h3>Audio <small className="muted">(sound arrives in a later phase)</small></h3>
