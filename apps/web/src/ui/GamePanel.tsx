@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { PieceType } from '@chess-realms/chess-core';
+import { longNotation, type PieceType } from '@chess-realms/chess-core';
 import { statusText, useGame } from '@/game/state/gameStore';
 
 export const GLYPH: Record<PieceType, string> = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
@@ -79,7 +79,7 @@ function MoveList() {
             {(['w', 'b'] as const).map((c) => {
               const m = r[c];
               return m
-                ? <button key={c} type="button" aria-current={m.ply === current} onClick={() => setViewPly(m.ply)}>{m.san}</button>
+                ? <button key={c} type="button" aria-current={m.ply === current} onClick={() => setViewPly(m.ply)} title={m.san}>{longNotation(m)}</button>
                 : <span key={c} />;
             })}
           </li>

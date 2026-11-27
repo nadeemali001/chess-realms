@@ -176,3 +176,7 @@ Add new entries at the bottom. Never delete entries; supersede them instead.
   - **Victim:** the struck piece now staggers back before it crumbles.
 - **Amendment 1 (2026-11-27):** the owner reverted the weapon kill for now ("only work on walk first"). The weapons, `weaponPose` and the victim stagger were removed, and captures are back to the earlier finishers. The walk gait stays. The weapon code is in git history (8086cce) if it's wanted later.
 - **Consequences:** Real limb animation still needs rigged and animated models. Humanoids (pawn, queen, king) can be auto-rigged for free; the camel, horse and rook need a quadruped or custom rig. When clips exist, GlbBody already plays them by motion state (ADR-020), and the rigid gait can be scaled down.
+
+### ADR-030 — Long notation in the move list (owner request)
+- **Date:** 2026-11-27 · **Status:** Accepted
+- **Decision:** The battle record shows each move with both squares as marked on the board: `d2-d4`, `Ng8-f6`, `g7xh6`, `Qd1xd5`, `a7-a8=Q`, with `+` and `#` kept. Castling reads as the king's move (`Ke1-g1`). Hovering a move shows its standard short form. Copy PGN still exports standard notation, so other chess tools can read it. `longNotation` lives in chess-core; `PlayedMove` gains `piece`.

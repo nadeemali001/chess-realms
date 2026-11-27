@@ -54,6 +54,8 @@ export interface PlayedMove {
   ply: number;
   color: Color;
   san: string;
+  /** The moving piece (before any promotion). */
+  piece: PieceType;
   from: Square;
   to: Square;
   captured?: PieceType;
@@ -68,6 +70,17 @@ const CASTLE_ROOKS = {
 } as const satisfies Record<Color, Record<'king' | 'queen', { from: Square; to: Square }>>;
 
 const PIECE_VALUE: Record<PieceType, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+
+/**
+ * Long notation for the move list (owner request, ADR-030): both squares, as marked on the board.
+ * `e2-e4`, `Ng8-f6`, `g7xh6`, `Qd1xd5`, `e7-e8=Q`; castling as the king's move (`Ke1-g1`); `+`/`#` kept.
+ */
+export function longNotation(m: Pick<PlayedMove, 'san' | 'piece' | 'from' | 'to' | 'captured' | 'promotion'>): string {
+  const letter = m.piece === 'p' ? '' : m.piece.toUpperCase();
+  const promo = m.promotion ? `=${m.promotion.toUpperCase()}` : '';
+  const suffix = m.san.match(/[+#]$/)?.[0] ?? '';
+  return `${letter}${m.from}${m.captured ? 'x' : '-'}${m.to}${promo}${suffix}`;
+}
 
 export class ChessGame {
   private chess: Chess;
@@ -110,7 +123,7 @@ export class ChessGame {
   /** Verbose move list with the position after each move. */
   moves(): PlayedMove[] {
     return this.chess.history({ verbose: true }).map((m, i) => ({
-      ply: i + 1, color: m.color, san: m.san, from: m.from, to: m.to, captured: m.captured,
+      ply: i + 1, color: m.color, san: m.san, piece: m.piece, from: m.from, to: m.to, captured: m.captured,
       ...(m.promotion ? { promotion: m.promotion as PromotionPiece } : {}), fen: m.after,
     }));
   }

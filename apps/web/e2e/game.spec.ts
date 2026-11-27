@@ -38,7 +38,7 @@ test("Scholar's mate from the main menu", async ({ page }) => {
   await expect(page.getByRole('status').filter({ hasText: 'Dominion to move' }).first()).toBeVisible();
   await play(page, 'e2e4', 'e7e5', 'd1h5', 'b8c6', 'f1c4', 'g8f6', 'h5f7');
   await expect(page.getByRole('dialog', { name: 'Dominion wins · Checkmate' })).toBeVisible();
-  await expect(page.getByRole('list', { name: 'Moves' })).toContainText('Qxf7#');
+  await expect(page.getByRole('list', { name: 'Moves' })).toContainText('Qh5xf7#');
 });
 
 test('stalemate is announced as a draw', async ({ page }) => {
@@ -100,7 +100,7 @@ test('an illegal click is refused and keeps the selection', async ({ page }) => 
   await expect(square(page, 'e5')).toHaveClass(/deny/);
   await expect(square(page, 'e2')).toHaveClass(/sel/);
   await square(page, 'e4').click();
-  await expect(page.getByRole('list', { name: 'Moves' })).toContainText('e4');
+  await expect(page.getByRole('list', { name: 'Moves' })).toContainText('e2-e4');
 });
 
 test('3D: a move performance holds input until it arrives, and Space skips it', async ({ page }) => {

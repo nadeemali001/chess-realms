@@ -27,6 +27,9 @@
 
 ## Session log (newest first)
 
+### 2026-11-27 — Session 3q: long notation in the move list (ADR-030)
+- Owner found moves like `gxh6` hard to read. The record now shows `g7xh6` style. 2 new chess-core tests; 10/10 E2E.
+
 ### 2026-11-27 — Session 3p: weapon kill reverted (ADR-029 amendment 1)
 - Owner: walk first. The weapons and victim stagger were removed; the gait stays. Next: owner rigs models in Meshy (humanoids first).
 

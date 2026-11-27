@@ -1,6 +1,6 @@
 /** Rules coverage required by 03-GAME-DESIGN §8 (Phase 1 step 8). */
 import { describe, expect, it } from 'vitest';
-import { ChessGame, type PromotionPiece, type Square } from './index';
+import { ChessGame, type PromotionPiece, type Square, longNotation } from './index';
 
 const targets = (fen: string, sq: Square) => new ChessGame(fen).legalMoves(sq).map((m) => m.to).sort();
 const count = (fen: string, sq: Square) => targets(fen, sq).length;
@@ -129,5 +129,22 @@ describe('draw rules', () => {
     const g = new ChessGame('k7/8/8/8/8/8/8/K6R w - - 99 80');
     const ev = g.move('Rh2');
     expect(ev?.at(-1)).toMatchObject({ type: 'gameOver', reason: 'fifty-move-rule' });
+  });
+});
+
+describe('longNotation (ADR-030)', () => {
+  const long = (moves: string[], fen?: string) => {
+    const g = new ChessGame(fen);
+    for (const m of moves) g.move(m);
+    return g.moves().map(longNotation);
+  };
+  it('names both squares for pawns and pieces, with x for captures', () => {
+    expect(long(['d4', 'Nf6', 'd5', 'Nxd5', 'Qxd5', 'd6', 'Qxf7+', 'Kd7', 'Qe8+', 'Kxe8', 'Bh6', 'gxh6'])).toEqual(
+      ['d2-d4', 'Ng8-f6', 'd4-d5', 'Nf6xd5', 'Qd1xd5', 'd7-d6', 'Qd5xf7+', 'Ke8-d7', 'Qf7-e8+', 'Kd7xe8', 'Bc1-h6', 'g7xh6']);
+  });
+  it('castling reads as the king move; promotion and mate are marked', () => {
+    expect(long(['O-O'], 'r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1')).toEqual(['Ke1-g1']);
+    expect(long(['a8=Q+'], '4k3/P7/8/8/8/8/8/4K3 w - - 0 1')).toEqual(['a7-a8=Q+']);
+    expect(long(['e4', 'e5', 'Qh5', 'Nc6', 'Bc4', 'Nf6', 'Qxf7#']).at(-1)).toBe('Qh5xf7#');
   });
 });
