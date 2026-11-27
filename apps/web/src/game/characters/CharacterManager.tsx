@@ -14,7 +14,7 @@ import { finisherTime, useFinisher } from '@/game/combat/finisherStore';
 import type { LivePiece } from '@/game/state/pieces';
 import { toXZ } from '@/game/board/coords';
 import { useGame } from '@/game/state/gameStore';
-import { useFaction } from '@/game/state/settingsStore';
+import { useFaction, useSettings } from '@/game/state/settingsStore';
 import { placeholderModel, SLOTS, type SocketName } from './placeholders';
 import { characterMaterials, setGroupOpacity } from './stoneMaterial';
 import { devModelOverride, ModelOrPlaceholder, type LiveState } from './GlbBody';
@@ -77,6 +77,8 @@ function PieceMesh(props: {
   const model = useMemo(() => placeholderModel(faction, piece.type, piece.type === 'p' ? variant : 0), [faction, piece.type, variant]);
   const before = useMemo(() => (piece.promotedFrom ? placeholderModel(faction, piece.promotedFrom, variant) : null), [faction, piece.promotedFrom, variant]);
   const mats = useMemo(() => characterMaterials(faction), [faction]);
+  const marble = useSettings((st) => st.pieceStyle === 'marble');
+  useEffect(() => { mats.uniforms.uMarble.value.w = marble ? 1 : 0; }, [mats, marble]);
   useEffect(() => () => { for (const m of Object.values(mats.bySlot)) m.dispose(); }, [mats]);
   const awaken = useRef(0);
   const modelGroups = useRef<{ before: Group | null; after: Group | null }>({ before: null, after: null });

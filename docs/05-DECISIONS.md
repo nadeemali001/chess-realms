@@ -180,3 +180,12 @@ Add new entries at the bottom. Never delete entries; supersede them instead.
 ### ADR-030 — Long notation in the move list (owner request)
 - **Date:** 2026-11-27 · **Status:** Accepted
 - **Decision:** The battle record shows each move with both squares as marked on the board: `d2-d4`, `Ng8-f6`, `g7xh6`, `Qd1xd5`, `a7-a8=Q`, with `+` and `#` kept. Castling reads as the king's move (`Ke1-g1`). Hovering a move shows its standard short form. Copy PGN still exports standard notation, so other chess tools can read it. `longNotation` lives in chess-core; `PlayedMove` gains `piece`.
+
+### ADR-031 — Marble statue style (owner request)
+- **Date:** 2026-11-27 · **Status:** Accepted
+- **Context:** The owner wants the pieces to look like carved marble chess statues, and shared a franchise set as the inspiration. We match the general look only. Copying that set's designs is ruled out (ADR-002).
+- **Decision:**
+  - A "Piece style" setting with two choices: **Marble** (default) or **Painted** (ADR-028 colours).
+  - Marble keeps each model's sculpted light and shade, adds thin procedural veins, and turns everything except metal trim into the team's stone: white marble with gold trim for the Dominion, black marble with dimmed silver trim for the Covenant.
+  - The stone colour is set per faction in `modelColors.marble`.
+  - Original Meshy prompts for a purpose-made marble set are in 08 §5.

@@ -12,6 +12,8 @@ export interface AwakenUniforms {
   uAwaken: { value: number }; uRuneColor: { value: Color };
   /** Team colours for GLB models (ADR-028): x cloth hue (<0 keep), y metal saturation, z brightness, w cloth saturation. */
   uTeam: { value: Vector4 };
+  /** Marble statue look (ADR-031): rgb = marble colour, w = amount (0 painted → 1 marble). Trim stays metal. */
+  uMarble: { value: Vector4 };
 }
 
 export interface CharacterMaterials {
@@ -34,11 +36,12 @@ export function patchLivingStone<M extends MeshStandardMaterial>(m: M, u: Awaken
     shader.uniforms.uAwaken = u.uAwaken;
     shader.uniforms.uRuneColor = u.uRuneColor;
     shader.uniforms.uTeam = u.uTeam;
+    shader.uniforms.uMarble = u.uMarble;
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vCrObj;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvCrObj = position;');
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vCrObj;\nuniform float uAwaken;\nuniform vec3 uRuneColor;\nuniform vec4 uTeam;\n' + TEAM_GLSL)
+      .replace('#include <common>', '#include <common>\nvarying vec3 vCrObj;\nuniform float uAwaken;\nuniform vec3 uRuneColor;\nuniform vec4 uTeam;\nuniform vec4 uMarble;\n' + TEAM_GLSL)
       .replace(
         '#include <map_fragment>',
         // One shared model, two teams: keep the painted colours, shift cloth and metal per team (ADR-028).
@@ -89,7 +92,19 @@ vec3 crTeamColor(vec3 rgb) {
   h.y = min(1.0, h.y * mix(1.0, uTeam.w, cloth));
   h.y *= mix(1.0, uTeam.y, metal);
   h.z = min(1.0, h.z * uTeam.z * (1.0 + 0.15 * (1.0 - uTeam.y) * metal));
-  return crHsv2Rgb(h);
+  vec3 outc = crHsv2Rgb(h);
+  if (uMarble.w > 0.0) {
+    // Carved marble: keep the sculpted light and shade, thin wandering veins, metal trim untouched.
+    float luma = dot(rgb, vec3(0.299, 0.587, 0.114));
+    vec3 p = vCrObj * 5.0;
+    float v = abs(sin(p.x * 1.7 + p.y * 2.3 + 3.0 * sin(p.z * 1.9 + sin(p.y * 3.1))));
+    float vein = smoothstep(0.9, 1.0, v) * 0.22;
+    vec3 stone = uMarble.rgb * (0.6 + 0.7 * sqrt(luma)) * (1.0 - vein);
+    // Dark marble keeps less of its trim, so silver doesn't speckle the black stone.
+    float keep = 0.35 + 0.65 * smoothstep(0.05, 0.4, dot(uMarble.rgb, vec3(0.299, 0.587, 0.114)));
+    outc = mix(outc, stone, uMarble.w * (1.0 - metal * keep));
+  }
+  return outc;
 }
 `;
 
@@ -98,6 +113,7 @@ export function characterMaterials(f: FactionManifest): CharacterMaterials {
   const uniforms: AwakenUniforms = {
     uAwaken: { value: 0 }, uRuneColor: { value: new Color(f.palette.rune) },
     uTeam: { value: new Vector4(f.modelColors.clothHue ?? -1, f.modelColors.metalSaturation, f.modelColors.brightness, f.modelColors.clothSaturation) },
+    uMarble: { value: new Vector4(...new Color(f.modelColors.marble).toArray(), 0) },
   };
   const maps = stoneMaps(f.emblem === 'sun' ? 'limestone' : 'basalt');
   const glow = new MeshBasicMaterial({ color: f.palette.rune, toneMapped: false });

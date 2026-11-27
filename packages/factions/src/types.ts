@@ -62,9 +62,9 @@ export interface FactionManifest {
   /**
    * Team colours for the shared GLB models (ADR-023, ADR-028): the models' own painted colours are kept and
    * only shifted per team. `clothHue` (0..1) moves the blue cloth to this hue (null keeps it blue) and `clothSaturation` scales its saturation;
-   * `metalSaturation` scales the gold trim's saturation (1 = gold, ~0.1 = silver); `brightness` scales value.
+   * `metalSaturation` scales the gold trim's saturation (1 = gold, ~0.1 = silver); `brightness` scales value. `marble`: stone colour for the marble statue style (ADR-031).
    */
-  modelColors: { clothHue: number | null; clothSaturation: number; metalSaturation: number; brightness: number };
+  modelColors: { clothHue: number | null; clothSaturation: number; metalSaturation: number; brightness: number; marble: string };
   /** Board territory (ranks 1–4 or 5–8, whichever this faction's home side is). */
   territory: { lightTile: string; darkTile: string; glyph: 'sun' | 'moon'; fog: string };
   pieces: Record<PieceType, PieceEntry>;

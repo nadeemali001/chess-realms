@@ -10,6 +10,7 @@ import { useUi } from './uiStore';
 const BATTLE: { id: FinisherMode; label: string }[] = [
   { id: 'full', label: 'Full' }, { id: 'short', label: 'Short' }, { id: 'off', label: 'Off' },
 ];
+const PIECE_STYLES: { id: 'marble' | 'painted'; label: string }[] = [{ id: 'marble', label: 'Marble' }, { id: 'painted', label: 'Painted' }];
 const GRAPHICS: { id: GraphicsPreset; label: string }[] = [
   { id: 'low', label: 'Low' }, { id: 'medium', label: 'Medium' }, { id: 'high', label: 'High' },
 ];
@@ -59,6 +60,7 @@ export function SettingsPanel() {
         <section>
           <h3>Display</h3>
           <Seg label="Graphics" value={st.graphics} options={GRAPHICS} onChange={(v) => st.set('graphics', v)} />
+          <Seg label="Piece style" value={st.pieceStyle} options={PIECE_STYLES} onChange={(v) => st.set('pieceStyle', v)} />
           <Toggle label="Flat 2D board" checked={st.board2d || !webgl} disabled={!webgl} onChange={(v) => st.set('board2d', v)}
             hint={webgl ? undefined : '3D needs WebGL, which this browser does not provide'} />
           <Toggle label="Colour-blind-safe highlights" checked={st.colorBlind} onChange={(v) => st.set('colorBlind', v)} />

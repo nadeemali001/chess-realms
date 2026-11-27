@@ -73,3 +73,20 @@ Faction suffix: **Dominion**: `pale limestone and white marble, gilded bronze tr
 | Pawn A/B/C | `medieval foot soldier, spear and shield, helmet` + variant detail |
 
 Every generated model gets cleanup in Blender before it enters the game: retopology to budget, UV repack, bake to 2K, apply the shared stone material, author the rune/crack mask, rig, and verify the silhouette. That cleanup is where most of the time goes, so the asset plan budgets for it (`11-RISKS.md` R1).
+
+## 5. Marble statue set — Meshy prompts (ADR-031)
+Owner direction: pieces should read as **carved marble statues with gilded trim on stone pedestals** (inspired by the classic "living statue chess" idea). The designs must stay **original** (ADR-002): do not copy any film or franchise set's figures, poses or details. In particular, avoid a figure bursting out of a tower for the rook and a crouching shield-bearer for the pawn.
+
+**Shared style line (paste at the start of every prompt):**
+> Original fantasy chess piece, full-body carved statue of polished white Carrara marble with thin grey veins and gilded gold trim, standing on a short octagonal marble pedestal with a ring of small carved columns and a gold band, game-ready 3D model, neutral A-pose where it has arms, arms slightly away from the body, symmetrical lighting, no background, single object.
+
+| Piece | Prompt (after the style line) | Notes |
+|---|---|---|
+| Pawn | A young foot soldier in a simple open-faced helmet and quilted tabard with a sun emblem, holding a short spear upright beside him and a small round buckler on his arm, standing alert. | Smallest piece. Humanlike, so it can be rigged. |
+| Rook | A massive armoured gatekeeper built like a living fortress: broad stone-block shoulder plates shaped like battlements, a tower-shield carved with masonry, a heavy warhammer resting head-down, a crenellated crown-helm. | Wide and stocky, not tall. Humanlike, so it can be rigged. |
+| Knight | An armoured rider on a strong warhorse standing four-square (all hooves on the pedestal), the rider holding a lance upright with a pennant, the horse with a sun-crested chamfron and barding. | Avoid a rearing pose (looks like copies and is hard to animate). A four-legged mount needs a custom rig. |
+| Bishop | A robed seer riding a seated-then-rising camel, holding a tall staff topped with a sun disc, flowing scarf, saddle with tassels. | Keeps your camel identity. A four-legged mount needs a custom rig. |
+| Queen | A tall warrior-queen in a long fitted gown over scale mail, a high sunburst crown, holding a slender sword point-down in front of her with both hands. | Gown may deform when rigged; a split skirt rigs better. |
+| King | The tallest piece: a bearded king in plate armour and a long fur-trimmed mantle, a tall crown with a sun at its peak, resting both hands on a greatsword planted before him. | Tallest piece. Humanlike, so it can be rigged. |
+
+The Covenant uses the **same models**: the game turns them into black marble with silver trim (ADR-031). Generate White's set only. Export GLB at 20k–60k triangles if Meshy offers it; the optimise script brings them to budget.

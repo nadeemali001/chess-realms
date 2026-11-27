@@ -16,7 +16,7 @@ export const covenant: FactionManifest = {
     ui: '#a58bff',
   },
   stone: { roughness: 0.6, metalness: 0, trimMetalness: 0.55 },
-  modelColors: { clothHue: null, clothSaturation: 1.7, metalSaturation: 0.12, brightness: 0.82 },
+  modelColors: { clothHue: null, clothSaturation: 1.7, metalSaturation: 0.12, brightness: 0.82, marble: '#3b3742' },
   territory: { lightTile: '#9b94a3', darkTile: '#56505e', glyph: 'moon', fog: '#5b6a8f' },
   pieces: {
     k: { name: 'Eclipse King', height: 1.8, model: { kind: 'glb', url: '/assets/models/king.glb' }, variants: 1 },

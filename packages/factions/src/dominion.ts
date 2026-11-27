@@ -16,7 +16,7 @@ export const dominion: FactionManifest = {
     ui: '#e2b04a',
   },
   stone: { roughness: 0.82, metalness: 0, trimMetalness: 0.7 },
-  modelColors: { clothHue: 0.985, clothSaturation: 1.25, metalSaturation: 1.1, brightness: 1.05 },
+  modelColors: { clothHue: 0.985, clothSaturation: 1.25, metalSaturation: 1.1, brightness: 1.05, marble: '#efe9de' },
   territory: { lightTile: '#d6ccb8', darkTile: '#8c806b', glyph: 'sun', fog: '#e8c9a0' },
   pieces: {
     k: { name: 'Sun King', height: 1.8, model: { kind: 'glb', url: '/assets/models/king.glb' }, variants: 1 },
