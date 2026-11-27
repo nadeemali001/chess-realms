@@ -189,3 +189,13 @@ Add new entries at the bottom. Never delete entries; supersede them instead.
   - Marble keeps each model's sculpted light and shade, adds thin procedural veins, and turns everything except metal trim into the team's stone: white marble with gold trim for the Dominion, black marble with dimmed silver trim for the Covenant.
   - The stone colour is set per faction in `modelColors.marble`.
   - Original Meshy prompts for a purpose-made marble set are in 08 §5.
+
+### ADR-032 — Web build on Vercel; stats meter hidden (owner request)
+- **Date:** 2026-11-27 · **Status:** Accepted
+- **Decision:**
+  - The static export deploys to Vercel, configured in `apps/web/vercel.json`.
+    - Install is filtered to the web app and the packages it uses, so Electron is not downloaded.
+    - Models and the engine are cached for one day.
+    - The pinned pnpm is used through Corepack.
+    - Setup steps are in docs/13-DEPLOY.md.
+  - The drei performance meter is hidden for players. Add `?stats` to the URL to show it.

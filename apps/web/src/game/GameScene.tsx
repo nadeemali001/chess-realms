@@ -39,6 +39,7 @@ export function GameScene({ attract = false }: { attract?: boolean }) {
   const [dragging, setDragging] = useState(false);
   const controlsRef = useRef<ComponentRef<typeof OrbitControls>>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  const showStats = useMemo(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('stats'), []);
 
   const shown = useMemo(() => (viewPly === null ? pieces : piecesFromFen(game.fenAt(viewPly))), [pieces, viewPly, game, rev]);
   const { moves, captures } = useMemo(() => {
@@ -144,7 +145,8 @@ export function GameScene({ attract = false }: { attract?: boolean }) {
         <CameraRig />
         <ImpactFX />
         <CameraController blackBottom={bottomBlack} controlsRef={controlsRef} enabled={!playing && !attract} attract={attract} />
-        {!attract && <Stats className="lc-stats" parent={stageRef as RefObject<HTMLElement>} />}
+        {/* Performance meter: hidden for players; add ?stats to the URL to show it (owner request). */}
+        {!attract && showStats && <Stats className="lc-stats" parent={stageRef as RefObject<HTMLElement>} />}
       </Canvas>
       {!attract && <FinisherOverlay />}
       {!attract && <CameraPresets />}

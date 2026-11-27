@@ -27,6 +27,9 @@
 
 ## Session log (newest first)
 
+### 2026-11-27 — Session 3s: Vercel packaging (ADR-032)
+- Stats meter is opt-in (`?stats`). Added `apps/web/vercel.json` and docs/13-DEPLOY.md; the production build is verified locally (15 MB static).
+
 ### 2026-11-27 — Session 3r: marble statue style (ADR-031)
 - Pieces default to marble with metal trim, with a Settings choice of Marble or Painted. Original Meshy prompts for a marble set are in 08 §5. All tests pass (10/10 E2E).
 
